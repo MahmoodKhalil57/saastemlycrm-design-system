@@ -1,4 +1,4 @@
-import { API_ROUTE, DASHBOARD_ROUTE, api, setBackendReady } from "../lib/api/client.ts";
+import { API_ROUTE, DASHBOARD_ROUTE, api, setBackendReady, setReauth } from "../lib/api/client.ts";
 import * as builtIn from "../lib/agent/built-in-ai.ts";
 import * as codex from "../lib/agent/codex.ts";
 import * as identity from "../lib/agent/identity.ts";
@@ -89,6 +89,9 @@ export async function startDashboard(options: {
   document.documentElement.dir = dir();
   const config = localizeConfig(options.config);
   if (options.ready) setBackendReady(options.ready);
+  const local = options.autoSignIn;
+  const users = config.admin?.user ?? config.collections.find((c) => c.auth)?.slug ?? "users";
+  setReauth(local ? () => api.login(users, local.email, local.password) : undefined);
   setConnectors(options.connectors);
   mount(dashboardOf({ config, seedUsers: options.seedUsers, autoSignIn: options.autoSignIn }));
   await import("../components/shell/app.ts");

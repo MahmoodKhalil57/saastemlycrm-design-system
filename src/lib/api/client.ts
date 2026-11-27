@@ -39,7 +39,13 @@ export interface FindOptions extends ReadOptions {
   page?: number;
 }
 
-async function request<T>(method: string, path: string, body?: unknown, query?: object): Promise<T> {
+let reauth: (() => Promise<unknown>) | undefined;
+
+export function setReauth(fn: (() => Promise<unknown>) | undefined) {
+  reauth = fn;
+}
+
+async function request<T>(method: string, path: string, body?: unknown, query?: object, retried = false): Promise<T> {
   await ready;
   const q = { locale: locale(), ...(query as Record<string, unknown> | undefined) };
   const qs = (path.includes("?") ? "&" : "?") + stringify(q, { encodeValuesOnly: true });
@@ -51,6 +57,10 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
   }
   const res = await fetch(`${API_ROUTE}${path}${qs}`, init);
   const data = (await res.json().catch(() => ({}))) as { errors?: ApiError["errors"] };
+  if ((res.status === 401 || res.status === 403) && reauth && !retried && !path.endsWith("/login")) {
+    await reauth();
+    return request<T>(method, path, body, query, true);
+  }
   if (!res.ok) throw new ApiError(res.status, data.errors ?? []);
   return data as T;
 }
