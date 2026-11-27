@@ -28,7 +28,7 @@ interface Branding {
 }
 
 const PAGE = readFileSync(new URL("./page.html", import.meta.url), "utf8");
-const IGNORED = ["src/i18n/paraglide/**", "project.inlang/cache/**", "mock/**", "dist/**"];
+const IGNORED = ["payloadcms-config/i18n/paraglide/**", "project.inlang/cache/**", "mock/**", "dist/**"];
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const ENTRY = "/@saastemly/main.ts";
@@ -40,8 +40,8 @@ function entry(root: string, clients: string[]) {
   return [
     'import "saastemlycrm-design-system/styles.css";',
     'import { startDashboard } from "saastemlycrm-design-system/app";',
-    `import config from ${at("src/config.ts")};`,
-    `import * as seed from ${at("src/seed.ts")};`,
+    `import config from ${at("payloadcms-config/config.ts")};`,
+    `import * as seed from ${at("payloadcms-config/seed.ts")};`,
     ...clients.map((c, i) => `import { client as c${i} } from ${JSON.stringify(c)};`),
     "let part = {};",
     `for (const client of [${clients.map((_, i) => `c${i}`).join(", ")}]) part = { ...part, ...client(part) };`,
@@ -51,7 +51,7 @@ function entry(root: string, clients: string[]) {
 }
 
 function brandingOf(root: string): Branding {
-  const file = path.join(root, "src/seed/globals/branding.json");
+  const file = path.join(root, "base-seed/globals/branding.json");
   return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Branding) : {};
 }
 
@@ -114,10 +114,7 @@ export function defineProject(options: ProjectOptions) {
     ` * This is a minified build delivered only to run the application in your browser.\n` +
     ` * Copying, redistribution, or reverse engineering of this bundle is not permitted. */`;
   const ownSource = new RegExp(
-    `^${path
-      .join(root, "src")
-      .replaceAll("\\", "/")
-      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/.*\\.ts$`,
+    `^${posix(root).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/(payloadcms-config|validators|transformers)/.*\\.ts$`,
   );
   const ignored = [...IGNORED, ...Object.values(apps).map((d) => `${d}/**`), ...ignore];
 
@@ -134,7 +131,7 @@ export function defineProject(options: ProjectOptions) {
       define: locale ? { [STATIC_LOCALE]: JSON.stringify(locale) } : {},
       plugins: [
         ...designSystem(),
-        i18n(root),
+        i18n(root, "payloadcms-config/i18n/paraglide"),
         localeText(locale, locales, ownSource),
         ...options.backend({ mode, banner }),
         page(root, branding, typeof options.clients === "function" ? options.clients({ mode }) : options.clients),
@@ -164,7 +161,7 @@ export function defineProject(options: ProjectOptions) {
         },
         overrides: [
           {
-            files: ["src/**"],
+            files: ["payloadcms-config/**", "test-features/**"],
             rules: {
               "no-restricted-imports": [
                 "error",
@@ -174,7 +171,7 @@ export function defineProject(options: ProjectOptions) {
                     ...(recommended["no-restricted-imports"] as [string, { paths: unknown[] }])[1].paths,
                     {
                       name: "zod",
-                      message: "zod lives in src/validators and src/transformers; import their schemas instead.",
+                      message: "zod lives in validators/ and transformers/; import their schemas instead.",
                     },
                   ],
                 },
@@ -182,7 +179,7 @@ export function defineProject(options: ProjectOptions) {
             },
           },
           {
-            files: ["src/validators/**", "src/transformers/**"],
+            files: ["validators/**", "transformers/**"],
             rules: { "no-restricted-imports": recommended["no-restricted-imports"] },
           },
           { files: ["app/**", "vite.config.ts"], rules: { "no-restricted-imports": "off" } },
