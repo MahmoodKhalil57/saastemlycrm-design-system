@@ -2,6 +2,7 @@ import type { CollectionConfig, Endpoint, GlobalConfig } from "payload";
 import type { Action, NumberFormat } from "../widgets/schema.ts";
 import type { Widget } from "../widgets/widget.ts";
 import type { Localizable } from "../i18n/index.ts";
+import { resolveCode, type Coded } from "./code.ts";
 
 export interface MockConfig {
   collections: CollectionConfig[];
@@ -30,7 +31,25 @@ export interface RootView {
 
 export type ViewComponent = string | { path: string; clientProps?: Record<string, unknown> };
 
-export const defineConfig = (config: MockConfig): MockConfig => config;
+export interface CodedConfig<R> extends Omit<MockConfig, "collections" | "globals" | "endpoints"> {
+  collections: Coded<CollectionConfig, R>[];
+  globals?: Coded<GlobalConfig, R>[];
+  endpoints?: Coded<Endpoint, R>[];
+  builtIn?: { collections?: CollectionConfig[]; globals?: GlobalConfig[] };
+}
+
+export function defineConfig(config: MockConfig): MockConfig;
+export function defineConfig<R>(config: CodedConfig<R>, code: R): MockConfig;
+export function defineConfig(config: MockConfig | CodedConfig<object>, code?: object): MockConfig {
+  if (!code) return config as MockConfig;
+  const { builtIn, ...rest } = config as CodedConfig<object>;
+  return {
+    ...rest,
+    collections: [...resolveCode<CollectionConfig[]>(rest.collections, code), ...(builtIn?.collections ?? [])],
+    globals: [...resolveCode<GlobalConfig[]>(rest.globals ?? [], code), ...(builtIn?.globals ?? [])],
+    endpoints: resolveCode<Endpoint[]>(rest.endpoints ?? [], code),
+  };
+}
 
 export type Doc = { id: string; [key: string]: unknown };
 

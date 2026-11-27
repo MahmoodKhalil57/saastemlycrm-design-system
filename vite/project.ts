@@ -42,7 +42,7 @@ function entry(root: string, clients: string[]) {
     'import "saastemlycrm-design-system/styles.css";',
     'import { startDashboard } from "saastemlycrm-design-system/app";',
     `import config from ${at("payloadcms-config/config.ts")};`,
-    `import * as seed from ${at("payloadcms-config/seed.ts")};`,
+    `import * as seed from ${at("lib/seed.ts")};`,
     ...clients.map((c, i) => `import { client as c${i} } from ${JSON.stringify(c)};`),
     "let part = {};",
     `for (const client of [${clients.map((_, i) => `c${i}`).join(", ")}]) part = { ...part, ...client(part) };`,
@@ -115,7 +115,7 @@ export function defineProject(options: ProjectOptions) {
     ` * This is a minified build delivered only to run the application in your browser.\n` +
     ` * Copying, redistribution, or reverse engineering of this bundle is not permitted. */`;
   const ownSource = new RegExp(
-    `^${posix(root).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/(payloadcms-config|validators|transformers)/.*\\.ts$`,
+    `^${posix(root).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/(payloadcms-config|custom-ts|lib|validators|transformers)/.*\\.ts$`,
   );
   const ignored = [...IGNORED, ...Object.values(apps).map((d) => `${d}/**`), ...ignore];
 
@@ -163,7 +163,7 @@ export function defineProject(options: ProjectOptions) {
         },
         overrides: [
           {
-            files: ["payloadcms-config/**", "test-features/**"],
+            files: ["payloadcms-config/**", "custom-ts/**", "lib/**", "test-features/**"],
             rules: {
               "no-restricted-imports": [
                 "error",

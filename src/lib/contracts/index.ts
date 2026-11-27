@@ -1,4 +1,5 @@
 export * from "./config.ts";
+export * from "./code.ts";
 export {
   intl,
   isLocalized,
