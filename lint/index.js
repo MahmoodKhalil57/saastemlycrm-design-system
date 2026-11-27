@@ -277,7 +277,7 @@ const widgetsArePure = defineRule({
     docs: { description: "Widget files are pure: they build blocks from data and import only the contracts." },
     messages: {
       import:
-        'Widgets import only {{allowed}}, types and relative modules, not "{{source}}": UI belongs in the design system, data in an endpoint.',
+        'Widgets import only {{allowed}}, #i18n messages, types and relative modules, not "{{source}}": UI belongs in the design system, data in an endpoint.',
       impure:
         "`{{what}}` makes a widget impure: render, head, visible and hidden only turn data into blocks. Load it through a source (an endpoint) instead.",
     },
@@ -300,7 +300,14 @@ const widgetsArePure = defineRule({
     const allowed = allow.join(", ");
     const checkSource = (/** @type {any} */ node, /** @type {any} */ source, typeOnly = false) => {
       const value = stringOf(source);
-      if (value === undefined || typeOnly || value.startsWith(".") || allow.includes(value)) return;
+      if (
+        value === undefined ||
+        typeOnly ||
+        value.startsWith(".") ||
+        value.startsWith("#i18n/") ||
+        allow.includes(value)
+      )
+        return;
       context.report({ node: source, messageId: "import", data: { source: value, allowed } });
     };
     const impure = (/** @type {any} */ node, /** @type {string} */ what) =>
