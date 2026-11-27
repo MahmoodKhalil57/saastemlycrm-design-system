@@ -134,6 +134,10 @@ export class DashboardApp extends LightElement {
     const { project, data } = d;
     const slug = project.userSlug;
     this.user = (await data.me(slug)).user;
+    if (!this.user && project.autoSignIn) {
+      await data.login(slug, project.autoSignIn.email, project.autoSignIn.password);
+      this.user = (await data.me(slug)).user;
+    }
     this.#keepLanguage?.();
     this.#keepLanguage = undefined;
     const people = project.collectionOf(slug);
@@ -200,6 +204,7 @@ export class DashboardApp extends LightElement {
   private async _guard() {
     const { project, navigate } = this.dashboard;
     const open = this.route.name === "login" || this.route.name === "create-first-user";
+    if (!this.user && project.autoSignIn) await this._refresh();
     if (!this.user && !open) {
       const { initialized } = await this.dashboard.data.init(project.userSlug);
       navigate(project.dashboardPath(initialized ? "login" : "create-first-user"), true);

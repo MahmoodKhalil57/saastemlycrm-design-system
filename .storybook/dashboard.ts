@@ -22,6 +22,7 @@ export interface TestDashboard extends Dashboard {
 export function testDashboard({
   config,
   seedUsers = [],
+  autoSignIn,
   data = {},
   ai = {},
   site = {},
@@ -30,6 +31,7 @@ export function testDashboard({
 }: {
   config: MockConfig;
   seedUsers?: SeedUser[];
+  autoSignIn?: Pick<SeedUser, "email" | "password">;
   data?: MemoryData;
   ai?: Partial<AiPort>;
   site?: Partial<Site>;
@@ -38,7 +40,7 @@ export function testDashboard({
 }): TestDashboard {
   const navigations: TestDashboard["navigations"] = [];
   const notices: TestDashboard["notices"] = [];
-  const project = createProject({ config, seedUsers, base });
+  const project = createProject({ config, seedUsers, autoSignIn, base });
   return {
     project,
     site: {

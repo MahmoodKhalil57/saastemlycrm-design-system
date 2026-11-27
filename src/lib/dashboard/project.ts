@@ -239,11 +239,13 @@ export type Project = ReturnType<typeof createProject>;
 export function createProject({
   config,
   seedUsers = [],
+  autoSignIn,
   base = "",
   apiRoute = `${base}/api`,
 }: {
   config: MockConfig;
   seedUsers?: SeedUser[];
+  autoSignIn?: Pick<SeedUser, "email" | "password">;
   base?: string;
   apiRoute?: string;
 }) {
@@ -393,6 +395,7 @@ export function createProject({
     apiRoute,
     userSlug,
     seedUsers: logins,
+    autoSignIn,
     collectionOf,
     globalOf,
     cellText,

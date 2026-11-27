@@ -147,6 +147,7 @@ export const attach = kind("attach");
 export const alert = kind("alert");
 export const actions = kind("actions");
 export const empty = kind("empty");
+export const connection = kind("connection");
 export const custom = kind("custom");
 
 export type AssistsData = { items: Omit<ViewBlocks["custom"], "type">[] } & Slots;

@@ -398,6 +398,7 @@ export interface ViewBlocks {
     actions?: Action[];
   };
   empty: { type: "empty"; heading: string; description?: string; icon?: IconName; tone?: "neutral" | "error" };
+  connection: { type: "connection"; provider: string; label: string };
   tags: { type: "tags"; items: Tag[] };
   actions: { type: "actions"; items: Action[] };
   choice: {

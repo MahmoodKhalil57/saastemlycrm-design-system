@@ -331,6 +331,20 @@
 /** @typedef {{}} Confirmation_DenyInputs */
 /** @typedef {{}} Confirmation_LabelInputs */
 /** @typedef {{}} Confirmation_Not_AllowedInputs */
+/** @typedef {{}} Connection_CheckingInputs */
+/** @typedef {{}} Connection_Code_CopiedInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Connection_ConnectInputs */
+/** @typedef {{ account: NonNullable<unknown> }} Connection_Connected_AsInputs */
+/** @typedef {{}} Connection_Copy_CodeInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Connection_Desktop_OnlyInputs */
+/** @typedef {{}} Connection_DisconnectInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Connection_Enter_CodeInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Connection_Finish_In_BrowserInputs */
+/** @typedef {{}} Connection_Not_ConnectedInputs */
+/** @typedef {{ name: NonNullable<unknown> }} Connection_OpenInputs */
+/** @typedef {{}} Connection_Open_AgainInputs */
+/** @typedef {{}} Connection_Try_AgainInputs */
+/** @typedef {{}} Connection_WaitingInputs */
 /** @typedef {{}} Contrast_Audit_CloseInputs */
 /** @typedef {{ count: NonNullable<unknown> }} Contrast_Audit_FailsInputs */
 /** @typedef {{ count: NonNullable<unknown>, overImage: NonNullable<unknown> }} Contrast_Audit_Fails_Over_ImageInputs */
@@ -2062,6 +2076,62 @@ export const confirmation_label = /** @type {(inputs: Confirmation_LabelInputs) 
 
 export const confirmation_not_allowed = /** @type {(inputs: Confirmation_Not_AllowedInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Not allowed`)
+};
+
+export const connection_checking = /** @type {(inputs: Connection_CheckingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Checking the connection`)
+};
+
+export const connection_code_copied = /** @type {(inputs: Connection_Code_CopiedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Code copied`)
+};
+
+export const connection_connect = /** @type {(inputs: Connection_ConnectInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Connect ${i?.name}`)
+};
+
+export const connection_connected_as = /** @type {(inputs: Connection_Connected_AsInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Connected as ${i?.account}`)
+};
+
+export const connection_copy_code = /** @type {(inputs: Connection_Copy_CodeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Copy code`)
+};
+
+export const connection_desktop_only = /** @type {(inputs: Connection_Desktop_OnlyInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Connecting ${i?.name} works in the desktop app.`)
+};
+
+export const connection_disconnect = /** @type {(inputs: Connection_DisconnectInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Disconnect`)
+};
+
+export const connection_enter_code = /** @type {(inputs: Connection_Enter_CodeInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Enter this code on ${i?.name}:`)
+};
+
+export const connection_finish_in_browser = /** @type {(inputs: Connection_Finish_In_BrowserInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Finish signing in to ${i?.name} in your browser.`)
+};
+
+export const connection_not_connected = /** @type {(inputs: Connection_Not_ConnectedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Not connected`)
+};
+
+export const connection_open = /** @type {(inputs: Connection_OpenInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Open ${i?.name}`)
+};
+
+export const connection_open_again = /** @type {(inputs: Connection_Open_AgainInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Open the sign-in page again`)
+};
+
+export const connection_try_again = /** @type {(inputs: Connection_Try_AgainInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Try again`)
+};
+
+export const connection_waiting = /** @type {(inputs: Connection_WaitingInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Waiting for you to approve`)
 };
 
 export const contrast_audit_close = /** @type {(inputs: Contrast_Audit_CloseInputs) => LocalizedString} */ () => {

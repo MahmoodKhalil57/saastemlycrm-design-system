@@ -7,6 +7,7 @@ import * as webmcp from "../lib/agent/webmcp.ts";
 import type { MockConfig } from "../lib/contracts/config.ts";
 import { dir, locale, localizeConfig } from "../lib/i18n/index.ts";
 import { bookmarks, notifications, palette, preferences, tour } from "../lib/stores/index.ts";
+import { setConnectors, type Connector } from "../lib/base/connectors.ts";
 import "../components/dashboard/dashboard-provider.ts";
 import { browserPlace, type Place } from "../lib/dashboard/address.ts";
 import type { Dashboard, DataPort, Site } from "../lib/dashboard/context.ts";
@@ -43,6 +44,7 @@ export function dashboardOf({
 }: {
   config: MockConfig;
   seedUsers?: SeedUser[];
+  autoSignIn?: Pick<SeedUser, "email" | "password">;
   place?: Place;
 }): Dashboard {
   const project = createProject({ ...options, base: DASHBOARD_ROUTE, apiRoute: API_ROUTE });
@@ -76,11 +78,18 @@ function mount(dashboard: Dashboard) {
   }
 }
 
-export async function startDashboard(options: { config: MockConfig; seedUsers?: SeedUser[]; ready?: Promise<void> }) {
+export async function startDashboard(options: {
+  config: MockConfig;
+  seedUsers?: SeedUser[];
+  autoSignIn?: Pick<SeedUser, "email" | "password">;
+  connectors?: Record<string, Connector>;
+  ready?: Promise<void>;
+}) {
   document.documentElement.lang = locale();
   document.documentElement.dir = dir();
   const config = localizeConfig(options.config);
   if (options.ready) setBackendReady(options.ready);
-  mount(dashboardOf({ config, seedUsers: options.seedUsers }));
+  setConnectors(options.connectors);
+  mount(dashboardOf({ config, seedUsers: options.seedUsers, autoSignIn: options.autoSignIn }));
   await import("../components/shell/app.ts");
 }

@@ -366,6 +366,7 @@ export interface ShellOptions {
   access?: Access;
   data?: MemoryData;
   seedUsers?: SeedUser[];
+  autoSignIn?: Pick<SeedUser, "email" | "password">;
   config?: MockConfig;
   ai?: FakeAi;
   site?: Partial<Site>;
@@ -383,6 +384,7 @@ export function shell({
   access: allowed = access,
   data = {},
   seedUsers: logins = seedUsers,
+  autoSignIn,
   config: project = config,
   ai = fakeAi(),
   site: own = site(),
@@ -391,6 +393,7 @@ export function shell({
   const dashboard = testDashboard({
     config: project,
     seedUsers: logins,
+    autoSignIn,
     site: own,
     ai: ai.ai,
     data: {

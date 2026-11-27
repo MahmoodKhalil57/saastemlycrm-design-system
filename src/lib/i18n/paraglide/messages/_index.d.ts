@@ -2322,6 +2322,104 @@ export const confirmation_not_allowed: ((inputs?: Confirmation_Not_AllowedInputs
 /**
 * | output |
 * | --- |
+* | "Checking the connection" |
+*
+*/
+export const connection_checking: ((inputs?: Connection_CheckingInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Connection_CheckingInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Code copied" |
+*
+*/
+export const connection_code_copied: ((inputs?: Connection_Code_CopiedInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Connection_Code_CopiedInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Connect {name}" |
+*
+*/
+export const connection_connect: ((inputs: Connection_ConnectInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Connection_ConnectInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Connected as {account}" |
+*
+*/
+export const connection_connected_as: ((inputs: Connection_Connected_AsInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Connection_Connected_AsInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Copy code" |
+*
+*/
+export const connection_copy_code: ((inputs?: Connection_Copy_CodeInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Connection_Copy_CodeInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Connecting {name} works in the desktop app." |
+*
+*/
+export const connection_desktop_only: ((inputs: Connection_Desktop_OnlyInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Connection_Desktop_OnlyInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Disconnect" |
+*
+*/
+export const connection_disconnect: ((inputs?: Connection_DisconnectInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Connection_DisconnectInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Enter this code on {name}:" |
+*
+*/
+export const connection_enter_code: ((inputs: Connection_Enter_CodeInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Connection_Enter_CodeInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Finish signing in to {name} in your browser." |
+*
+*/
+export const connection_finish_in_browser: ((inputs: Connection_Finish_In_BrowserInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Connection_Finish_In_BrowserInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Not connected" |
+*
+*/
+export const connection_not_connected: ((inputs?: Connection_Not_ConnectedInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Connection_Not_ConnectedInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Open {name}" |
+*
+*/
+export const connection_open: ((inputs: Connection_OpenInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Connection_OpenInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Open the sign-in page again" |
+*
+*/
+export const connection_open_again: ((inputs?: Connection_Open_AgainInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Connection_Open_AgainInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Try again" |
+*
+*/
+export const connection_try_again: ((inputs?: Connection_Try_AgainInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Connection_Try_AgainInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Waiting for you to approve" |
+*
+*/
+export const connection_waiting: ((inputs?: Connection_WaitingInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Connection_WaitingInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Close" |
 *
 */
@@ -5478,6 +5576,20 @@ export type Confirmation_AllowedInputs = {};
 export type Confirmation_DenyInputs = {};
 export type Confirmation_LabelInputs = {};
 export type Confirmation_Not_AllowedInputs = {};
+export type Connection_CheckingInputs = {};
+export type Connection_Code_CopiedInputs = {};
+export type Connection_ConnectInputs = { name: NonNullable<unknown> };
+export type Connection_Connected_AsInputs = { account: NonNullable<unknown> };
+export type Connection_Copy_CodeInputs = {};
+export type Connection_Desktop_OnlyInputs = { name: NonNullable<unknown> };
+export type Connection_DisconnectInputs = {};
+export type Connection_Enter_CodeInputs = { name: NonNullable<unknown> };
+export type Connection_Finish_In_BrowserInputs = { name: NonNullable<unknown> };
+export type Connection_Not_ConnectedInputs = {};
+export type Connection_OpenInputs = { name: NonNullable<unknown> };
+export type Connection_Open_AgainInputs = {};
+export type Connection_Try_AgainInputs = {};
+export type Connection_WaitingInputs = {};
 export type Contrast_Audit_CloseInputs = {};
 export type Contrast_Audit_FailsInputs = { count: NonNullable<unknown> };
 export type Contrast_Audit_Fails_Over_ImageInputs = { count: NonNullable<unknown>, overImage: NonNullable<unknown> };

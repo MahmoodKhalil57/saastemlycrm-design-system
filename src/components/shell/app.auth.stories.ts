@@ -152,3 +152,30 @@ export const Nameless = meta.story({
     );
   },
 });
+
+const local = { email: "maya@example.com", password: "maya-pass" };
+const logins = () =>
+  calls()
+    .filter((c) => c.method === "login")
+    .map((c) => c.args[1]);
+
+export const AutoSignIn = meta.story({
+  name: "Auto sign-in: no login screen",
+  parameters: { shell: { user: null, autoSignIn: local } },
+  play: async ({ canvasElement }) => {
+    await ready(canvasElement);
+    await expect(logins()).toEqual(["maya@example.com"]);
+    await expect(current.dashboard.navigations.map((n) => n.to)).not.toContain("/login");
+  },
+});
+
+export const AutoSignInAfterLogOut = meta.story({
+  name: "Auto sign-in: logging out signs straight back in",
+  parameters: { shell: { autoSignIn: local } },
+  play: async ({ canvasElement }) => {
+    await ready(canvasElement);
+    canvasElement.querySelector("dashboard-command")!.onLogout!();
+    await waitFor(() => expect(logins()).toEqual(["maya@example.com"]));
+    await expect(current.dashboard.navigations.map((n) => n.to)).not.toContain("/login");
+  },
+});
