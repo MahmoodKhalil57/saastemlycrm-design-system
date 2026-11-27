@@ -1,3 +1,4 @@
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { paraglideVitePlugin, type CompilerOptions } from "@inlang/paraglide-js";
 import MagicString from "magic-string";
@@ -18,10 +19,46 @@ export const I18N_OPTIONS = {
   experimentalStaticLocale: "/** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__",
 } satisfies Partial<CompilerOptions>;
 
-export function i18nCompileOptions(root: string, outdir = "src/i18n/paraglide"): CompilerOptions {
+export const CACHE = "node_modules/.cache/saastemly";
+export const GENERATED = `${CACHE}/paraglide`;
+const posix = (p: string) => p.split(path.sep).join("/");
+
+function catalogs(root: string): string[] {
+  const messages = path.join(root, "messages");
+  if (!existsSync(messages)) return [];
+  const found: string[] = [];
+  const walk = (dir: string) => {
+    if (existsSync(path.join(dir, "en.json"))) found.push(dir);
+    for (const e of readdirSync(dir, { withFileTypes: true }))
+      if (e.isDirectory() && !(dir === messages && e.name === "config")) walk(path.join(dir, e.name));
+  };
+  walk(messages);
+  return found.sort();
+}
+
+export function inlangProject(root: string): string {
+  const own = path.join(root, "project.inlang");
+  if (existsSync(own)) return own;
+  const home = path.join(root, CACHE);
+  const project = path.join(home, "project.inlang");
+  mkdirSync(project, { recursive: true });
+  const settings = {
+    $schema: "https://inlang.com/schema/project-settings",
+    baseLocale: "en",
+    locales: ["en", "ar"],
+    modules: [posix(path.relative(home, path.join(root, "node_modules/@inlang/plugin-icu1/dist/index.js")))],
+    "plugin.inlang.icu-messageformat-1": {
+      pathPattern: catalogs(root).map((dir) => `${posix(path.relative(home, dir))}/{locale}.json`),
+    },
+  };
+  writeFileSync(path.join(project, "settings.json"), JSON.stringify(settings, null, 2) + "\n");
+  return project;
+}
+
+export function i18nCompileOptions(root: string, outdir = GENERATED): CompilerOptions {
   return {
     ...I18N_OPTIONS,
-    project: path.join(root, "project.inlang"),
+    project: inlangProject(root),
     outdir: path.join(root, outdir),
   } as CompilerOptions;
 }

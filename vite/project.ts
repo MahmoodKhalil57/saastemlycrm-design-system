@@ -4,6 +4,7 @@ import { defineConfig, loadEnv, type Plugin, type PluginOption, type UserConfig 
 import { recommended } from "../lint/index.js";
 import { readBuildEnv, readPublicEnv } from "../src/lib/env.ts";
 import { designSystem, i18n, localeText, STATIC_LOCALE } from "./index.ts";
+import { GENERATED } from "./i18n.ts";
 
 export interface ProjectContext {
   mode: string;
@@ -28,7 +29,7 @@ interface Branding {
 }
 
 const PAGE = readFileSync(new URL("./page.html", import.meta.url), "utf8");
-const IGNORED = ["payloadcms-config/i18n/paraglide/**", "project.inlang/cache/**", "mock/**", "dist/**"];
+const IGNORED = ["mock/**", "dist/**"];
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const ENTRY = "/@saastemly/main.ts";
@@ -127,11 +128,12 @@ export function defineProject(options: ProjectOptions) {
     return {
       root,
       envPrefix: "PUBLIC_",
+      resolve: { alias: [{ find: /^#i18n\//, replacement: `${posix(path.join(root, GENERATED))}/` }] },
       base: !app && (command === "build" || isPreview) ? base : "/",
       define: locale ? { [STATIC_LOCALE]: JSON.stringify(locale) } : {},
       plugins: [
         ...designSystem(),
-        i18n(root, "payloadcms-config/i18n/paraglide"),
+        i18n(root),
         localeText(locale, locales, ownSource),
         ...options.backend({ mode, banner }),
         page(root, branding, typeof options.clients === "function" ? options.clients({ mode }) : options.clients),
