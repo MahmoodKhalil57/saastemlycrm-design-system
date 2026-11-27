@@ -87,7 +87,9 @@ function page(root: string, branding: Branding, clients: string[]): Plugin {
           const url = req.url ?? "/";
           const pathname = url.split("?")[0]!;
           const page = pathname === "/index.html" || !/\.\w+$/.test(pathname);
-          if (req.method !== "GET" || !page || pathname.startsWith("/@") || !req.headers.accept?.includes("text/html"))
+          const navigation =
+            req.headers["sec-fetch-dest"] === "document" || Boolean(req.headers.accept?.includes("text/html"));
+          if (req.method !== "GET" || !page || pathname.startsWith("/@") || pathname.startsWith("/api") || !navigation)
             return next();
           server.transformIndexHtml(url, html()).then(
             (out) => {
