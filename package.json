@@ -73,7 +73,7 @@
     "payload": "3.94.0",
     "playwright": "^1.65.1",
     "storybook": "11.0.0-rc.0",
-    "test-runner": "git+https://github.com/MahmoodKhalil57/test-runner.git",
+    "test-runner": "git+https://github.com/MahmoodKhalil57/test-runner.git#427beee8e08576fb90128dcdc310d11635fdb242",
     "typescript": "~6.0.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
     "vite-plus": "1.7.0"
