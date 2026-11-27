@@ -18,6 +18,7 @@ export interface ProjectOptions {
   apps?: Record<string, string>;
   ignore?: string[];
   backend(context: ProjectContext): PluginOption[];
+  clients: string[] | ((context: { mode: string }) => string[]);
   test?: UserConfig["test"];
 }
 
@@ -30,32 +31,72 @@ const PAGE = readFileSync(new URL("./page.html", import.meta.url), "utf8");
 const IGNORED = ["src/i18n/paraglide/**", "project.inlang/cache/**", "mock/**", "dist/**"];
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-const inner = (html: string, tag: string) =>
-  new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`).exec(html)?.[1]?.trim() ?? "";
+const ENTRY = "/@saastemly/main.ts";
+const RESOLVED = "\0saastemly-main";
+const posix = (p: string) => p.split(path.sep).join("/");
+
+function entry(root: string, clients: string[]) {
+  const at = (rel: string) => JSON.stringify(posix(path.join(root, rel)));
+  return [
+    'import "saastemlycrm-design-system/styles.css";',
+    'import { startDashboard } from "saastemlycrm-design-system/app";',
+    `import config from ${at("src/config.ts")};`,
+    `import * as seed from ${at("src/seed.ts")};`,
+    ...clients.map((c, i) => `import { client as c${i} } from ${JSON.stringify(c)};`),
+    "let part = {};",
+    `for (const client of [${clients.map((_, i) => `c${i}`).join(", ")}]) part = { ...part, ...client(part) };`,
+    "void startDashboard({ config, seedUsers: seed.seedUsers, autoSignIn: seed.localUser, connectors: part.connectors, ready: part.ready });",
+    "",
+  ].join("\n");
+}
 
 function brandingOf(root: string): Branding {
   const file = path.join(root, "src/seed/globals/branding.json");
   return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Branding) : {};
 }
 
-function page(branding: Branding): Plugin {
+function page(root: string, branding: Branding, clients: string[]): Plugin {
+  const index = path.join(root, "index.html");
+  const html = () => {
+    let out = PAGE.replace("<!-- project head -->", `<script type="module" src="${ENTRY}"></script>`).replace(
+      "<!-- project body -->",
+      "",
+    );
+    if (branding.name) out = out.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(branding.name)}</title>`);
+    if (branding.description)
+      out = out.replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${escapeHtml(branding.description)}$2`);
+    return out;
+  };
+  const isIndex = (id: string) => path.normalize(id.split("?")[0]!) === path.normalize(index);
   return {
     name: "saastemly:page",
-    transformIndexHtml: {
-      order: "pre",
-      handler(html) {
-        let out = PAGE.replace("<!-- project head -->", inner(html, "head")).replace(
-          "<!-- project body -->",
-          inner(html, "body"),
-        );
-        if (branding.name) out = out.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(branding.name)}</title>`);
-        if (branding.description)
-          out = out.replace(
-            /(<meta\s+name="description"\s+content=")[^"]*(")/,
-            `$1${escapeHtml(branding.description)}$2`,
+    enforce: "pre",
+    resolveId(id) {
+      if (id === ENTRY || id.endsWith(ENTRY)) return RESOLVED;
+      if (isIndex(id)) return index;
+      return null;
+    },
+    load(id) {
+      if (id === RESOLVED) return entry(root, clients);
+      if (isIndex(id)) return html();
+      return null;
+    },
+    configureServer(server) {
+      return () =>
+        server.middlewares.use((req, res, next) => {
+          const url = req.url ?? "/";
+          const pathname = url.split("?")[0]!;
+          const page = pathname === "/index.html" || !/\.\w+$/.test(pathname);
+          if (req.method !== "GET" || !page || pathname.startsWith("/@") || !req.headers.accept?.includes("text/html"))
+            return next();
+          server.transformIndexHtml(url, html()).then(
+            (out) => {
+              res.setHeader("Content-Type", "text/html");
+              res.end(out);
+            },
+            (e: unknown) => next(e),
           );
-        return out;
-      },
+        });
     },
   };
 }
@@ -92,14 +133,14 @@ export function defineProject(options: ProjectOptions) {
         i18n(root),
         localeText(locale, locales, ownSource),
         ...options.backend({ mode, banner }),
-        page(branding),
+        page(root, branding, typeof options.clients === "function" ? options.clients({ mode }) : options.clients),
       ],
       ...(options.test ? { test: options.test } : {}),
       build: {
+        rollupOptions: { input: path.join(root, "index.html"), output: { postBanner: banner } },
         outDir: app ?? "mock",
         emptyOutDir: Boolean(app) || !build.I18N_APPEND,
         minify: "oxc",
-        rollupOptions: { output: { postBanner: banner } },
       },
       fmt: {
         ignorePatterns: ["bun.lock", ...ignored],
