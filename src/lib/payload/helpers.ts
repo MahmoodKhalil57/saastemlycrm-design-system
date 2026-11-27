@@ -51,3 +51,37 @@ export async function uploadedBase64(req: PayloadRequest, collection: string, fi
   for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(text);
 }
+
+const LOCALIZED = "\u0001";
+
+export interface Parser<T> {
+  safeParse(input: unknown): { success: true; data: T } | { success: false; error: { issues: { message: string }[] } };
+  parse(input: unknown): T;
+}
+
+export const say = (text: { en: string; ar: string }) => ({ error: () => LOCALIZED + JSON.stringify(text) });
+
+export function messageOf(message: string, req?: { locale?: unknown }): string {
+  if (!message.startsWith(LOCALIZED)) return message;
+  try {
+    return inLanguage(req, JSON.parse(message.slice(1)) as { en: string; ar: string });
+  } catch {
+    return message.slice(1);
+  }
+}
+
+export const field =
+  <T>(schema: Parser<T>) =>
+  (value: unknown, options: { req?: { locale?: unknown } } = {}): true | string => {
+    if (value == null || value === "") return true;
+    const result = schema.safeParse(value);
+    return result.success ? true : messageOf(result.error.issues[0]?.message ?? "This value isn't valid.", options.req);
+  };
+
+export const transform =
+  <T>(schema: Parser<T>) =>
+  ({ value }: { value?: unknown }) => {
+    if (value == null || value === "") return value;
+    const result = schema.safeParse(value);
+    return result.success ? result.data : value;
+  };

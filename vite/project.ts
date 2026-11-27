@@ -162,7 +162,31 @@ export function defineProject(options: ProjectOptions) {
           ...recommended,
           "saastemly/sentence-case-titles": ["warn", { properNouns }],
         },
-        overrides: [{ files: ["app/**", "vite.config.ts"], rules: { "no-restricted-imports": "off" } }],
+        overrides: [
+          {
+            files: ["src/**"],
+            rules: {
+              "no-restricted-imports": [
+                "error",
+                {
+                  ...(recommended["no-restricted-imports"] as [string, { paths: unknown[]; patterns?: unknown[] }])[1],
+                  paths: [
+                    ...(recommended["no-restricted-imports"] as [string, { paths: unknown[] }])[1].paths,
+                    {
+                      name: "zod",
+                      message: "zod lives in src/validators and src/transformers; import their schemas instead.",
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+          {
+            files: ["src/validators/**", "src/transformers/**"],
+            rules: { "no-restricted-imports": recommended["no-restricted-imports"] },
+          },
+          { files: ["app/**", "vite.config.ts"], rules: { "no-restricted-imports": "off" } },
+        ],
         options: { typeAware: true, typeCheck: true },
       },
     } as UserConfig;

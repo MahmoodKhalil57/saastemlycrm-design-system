@@ -19,3 +19,4 @@ export * from "../widgets/links.ts";
 export * from "../widgets/places.ts";
 export * from "../widgets/kinds.ts";
 export type { ConnectStep, ConnectionStatus, Connector } from "../base/connectors.ts";
+export * from "../widgets/view.ts";
