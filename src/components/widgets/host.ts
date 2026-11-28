@@ -488,13 +488,16 @@ export class AppWidgets extends LightElement {
   #bounds = new Map<string, TileBounds>();
   #labels = new Map<string, string>();
   #fixed = new Set<string>();
+  #grows = new Set<string>();
 
-  #tiles(): WidgetItem[] {
+  #tiles(): BoardItem[] {
     const out: WidgetItem[] = [];
     const tile = (key: string, size: TileSize, w: Widget) => {
       const page = w.collection || w.document || w.global;
       if (w.header) this.#fixed.add(key);
       else this.#fixed.delete(key);
+      if (w.document?.home || w.global?.home) this.#grows.add(key);
+      else this.#grows.delete(key);
       this.#labels.set(
         key,
         w.title ??
@@ -637,7 +640,7 @@ export class AppWidgets extends LightElement {
     return this.docId ? path.replace(`/${encodeURIComponent(this.docId)}`, "/:id") : path;
   }
 
-  #arranged(items: WidgetItem[]): WidgetItem[] {
+  #arranged(items: WidgetItem[]): BoardItem[] {
     const mine = this.#prefs.boards[this.#boardKey] ?? {};
     const live = this.live;
     const hidden = new Set(mine.hidden ?? []);
@@ -702,6 +705,7 @@ export class AppWidgets extends LightElement {
           else this.#keep((m) => ({ ...m, hidden: [...(m.hidden ?? []), it.key] }));
         },
       };
+      if (this.#grows.has(it.key)) return { ...it, rows: "fit" as const, bounds: undefined };
       return this.#fixed.has(it.key)
         ? it
         : { ...it, content: html`<app-arrange .arrange=${arrange}>${it.content}<!----></app-arrange>` };

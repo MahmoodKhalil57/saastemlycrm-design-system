@@ -114,9 +114,11 @@ ${css}`;
     }
     let parent: Container = target;
     for (const w of wrappers(rule)) {
-      const existing = parent.nodes?.find(
-        (n): n is AtRule => n.type === "atrule" && n.name === w.name && n.params === w.params,
-      );
+      const last = parent.last;
+      const existing =
+        last?.type === "atrule" && (last as AtRule).name === w.name && (last as AtRule).params === w.params
+          ? (last as AtRule)
+          : undefined;
       parent = existing ?? (parent.append(postcss.atRule({ name: w.name, params: w.params })).last as AtRule);
     }
     parent.append(rule.clone());

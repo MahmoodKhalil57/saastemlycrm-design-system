@@ -333,6 +333,23 @@ export const HomeTileNamesThePage = meta.story({
   },
 });
 
+export const HomeFormGrows = meta.story({
+  name: "A page's own record form grows to fit",
+  render: () =>
+    boardOf(
+      pageOf(
+        { document: { collection: "customers", id: "c1", home: true, hide: ["around"] }, size: "full" },
+        { document: { collection: "tasks", id: "create", hide: ["around"] }, size: "full" },
+      ),
+      { access },
+    ),
+  play: async ({ canvasElement }) => {
+    const { host } = await bench.ready(canvasElement);
+    await expect(tileOf(host, "0").querySelector("[data-fit]")).not.toBeNull();
+    await expect(tileOf(host, "1").querySelector("[data-fit]")).toBeNull();
+  },
+});
+
 const split: Widget = {
   split: {
     main: [{ document: { collection: "customers", id: "c1", hide: ["around"] } } as Widget],
