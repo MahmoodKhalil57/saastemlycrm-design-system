@@ -107,7 +107,6 @@
   "doc_form_expand_all": "توسيع الكل",
   "doc_form_expand_row": "توسيع {kind} {number}",
   "doc_form_join_showing": "عرض {shown} من {total}.",
-  "doc_form_json_invalid": "صيغة JSON غير صحيحة بعد؛ تُحفظ عند تصحيحها.",
   "doc_form_latitude": "خط العرض",
   "doc_form_longitude": "خط الطول",
   "doc_form_move_down": "نقل لأسفل",
@@ -164,5 +163,15 @@
   "pagination_next": "الصفحة التالية",
   "pagination_page_of": "الصفحة {page} من {total}",
   "pagination_pages_range": "الصفحات من {from} إلى {to}",
-  "pagination_previous": "الصفحة السابقة"
+  "pagination_previous": "الصفحة السابقة",
+  "json_editor_code": "كود",
+  "json_editor_empty": "فارغ",
+  "json_editor_text": "نص",
+  "json_editor_shared": "قيمة مشتركة",
+  "json_editor_built_by": "يبنيه",
+  "json_editor_part": "الجزء {n}",
+  "json_editor_remove": "إزالة {what}",
+  "json_editor_add": "إضافة أخرى",
+  "json_editor_raw": "تعديل بصيغة JSON",
+  "json_editor_invalid": "هذا ليس JSON صالحًا بعد."
 }

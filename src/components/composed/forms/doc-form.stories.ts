@@ -498,18 +498,12 @@ export const TextAndStructuredFields = meta.story({
       await expect(body).toHaveValue('{"root":{"children":[]}}');
       await expect(body).toHaveAttribute("rows", "3");
 
-      const settings = canvas.getByRole("textbox", { name: "Settings" });
-      await expect(settings).toHaveValue('{\n  "theme": "dark"\n}');
-      await userEvent.clear(settings);
-      await expect(last(args.onChange)).toMatchObject({ path: ["settings"], fieldValue: null });
-      await userEvent.type(settings, "{{");
-      await waitFor(() => expect(canvas.getByText("Not valid JSON yet; it's saved once it is.")).toBeVisible());
-      await expect(settings).toHaveValue("{");
-      await userEvent.type(settings, '"a":1}');
-      await expect(last(args.onChange)).toMatchObject({ path: ["settings"], fieldValue: { a: 1 } });
-      await waitFor(() => expect(canvas.queryByText("Not valid JSON yet; it's saved once it is.")).toBeNull());
-      await expect(canvas.getByRole("textbox", { name: "Extra" })).toHaveAttribute("rows", "3");
-      await expect(canvas.getByRole("textbox", { name: "Extra" })).toHaveValue("");
+      const theme = canvas.getByRole("textbox", { name: "Theme" });
+      await expect(theme).toHaveValue("dark");
+      await userEvent.clear(theme);
+      await userEvent.type(theme, "light");
+      await expect(last(args.onChange)).toMatchObject({ path: ["settings"], fieldValue: { theme: "light" } });
+      await expect(canvas.getAllByText("Empty").length).toBeGreaterThan(0);
 
       const longitude = canvas.getAllByRole("spinbutton", { name: "Longitude" })[0]!;
       const latitude = canvas.getAllByRole("spinbutton", { name: "Latitude" })[0]!;

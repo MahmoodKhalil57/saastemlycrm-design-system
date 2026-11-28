@@ -2811,13 +2811,6 @@ export const doc_form_join_showing: ((inputs: Doc_Form_Join_ShowingInputs, optio
 /**
 * | output |
 * | --- |
-* | "Not valid JSON yet; it's saved once it is." |
-*
-*/
-export const doc_form_json_invalid: ((inputs?: Doc_Form_Json_InvalidInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Doc_Form_Json_InvalidInputs, { locale?: "en" | "ar" }, {}>;
-/**
-* | output |
-* | --- |
 * | "Latitude" |
 *
 */
@@ -3696,6 +3689,76 @@ export const heatmap_less: ((inputs?: Heatmap_LessInputs, options?: { locale?: "
 *
 */
 export const heatmap_more: ((inputs?: Heatmap_MoreInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Heatmap_MoreInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Add another" |
+*
+*/
+export const json_editor_add: ((inputs?: Json_Editor_AddInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Json_Editor_AddInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Built by" |
+*
+*/
+export const json_editor_built_by: ((inputs?: Json_Editor_Built_ByInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Json_Editor_Built_ByInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Code" |
+*
+*/
+export const json_editor_code: ((inputs?: Json_Editor_CodeInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Json_Editor_CodeInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Empty" |
+*
+*/
+export const json_editor_empty: ((inputs?: Json_Editor_EmptyInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Json_Editor_EmptyInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "That isn't valid JSON yet." |
+*
+*/
+export const json_editor_invalid: ((inputs?: Json_Editor_InvalidInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Json_Editor_InvalidInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Part {n}" |
+*
+*/
+export const json_editor_part: ((inputs: Json_Editor_PartInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Json_Editor_PartInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Edit as JSON" |
+*
+*/
+export const json_editor_raw: ((inputs?: Json_Editor_RawInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Json_Editor_RawInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Remove {what}" |
+*
+*/
+export const json_editor_remove: ((inputs: Json_Editor_RemoveInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Json_Editor_RemoveInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Shared value" |
+*
+*/
+export const json_editor_shared: ((inputs?: Json_Editor_SharedInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Json_Editor_SharedInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "Text" |
+*
+*/
+export const json_editor_text: ((inputs?: Json_Editor_TextInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<Json_Editor_TextInputs, { locale?: "en" | "ar" }, {}>;
 /**
 * | countPlural | output |
 * | --- | --- |
@@ -5680,7 +5743,6 @@ export type Doc_Form_ErrorsInputs = { count: NonNullable<unknown> };
 export type Doc_Form_Expand_AllInputs = {};
 export type Doc_Form_Expand_RowInputs = { kind: NonNullable<unknown>, number: NonNullable<unknown> };
 export type Doc_Form_Join_ShowingInputs = { shown: NonNullable<unknown>, total: NonNullable<unknown> };
-export type Doc_Form_Json_InvalidInputs = {};
 export type Doc_Form_LatitudeInputs = {};
 export type Doc_Form_LongitudeInputs = {};
 export type Doc_Form_Move_DownInputs = {};
@@ -5806,6 +5868,16 @@ export type Gauge_Value_OfInputs = { value: NonNullable<unknown>, max: NonNullab
 export type Heatmap_LabelInputs = {};
 export type Heatmap_LessInputs = {};
 export type Heatmap_MoreInputs = {};
+export type Json_Editor_AddInputs = {};
+export type Json_Editor_Built_ByInputs = {};
+export type Json_Editor_CodeInputs = {};
+export type Json_Editor_EmptyInputs = {};
+export type Json_Editor_InvalidInputs = {};
+export type Json_Editor_PartInputs = { n: NonNullable<unknown> };
+export type Json_Editor_RawInputs = {};
+export type Json_Editor_RemoveInputs = { what: NonNullable<unknown> };
+export type Json_Editor_SharedInputs = {};
+export type Json_Editor_TextInputs = {};
 export type Kanban_ColumnInputs = { column: NonNullable<unknown>, count: NonNullable<unknown> };
 export type Kanban_DraggingInputs = { card: NonNullable<unknown> };
 export type Kanban_MovedInputs = { column: NonNullable<unknown> };

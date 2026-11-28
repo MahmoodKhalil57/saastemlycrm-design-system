@@ -402,7 +402,6 @@ import { getLocale, experimentalStaticLocale, isDevelopment } from "../runtime.j
 /** @typedef {{}} Doc_Form_Expand_AllInputs */
 /** @typedef {{ kind: NonNullable<unknown>, number: NonNullable<unknown> }} Doc_Form_Expand_RowInputs */
 /** @typedef {{ shown: NonNullable<unknown>, total: NonNullable<unknown> }} Doc_Form_Join_ShowingInputs */
-/** @typedef {{}} Doc_Form_Json_InvalidInputs */
 /** @typedef {{}} Doc_Form_LatitudeInputs */
 /** @typedef {{}} Doc_Form_LongitudeInputs */
 /** @typedef {{}} Doc_Form_Move_DownInputs */
@@ -528,6 +527,16 @@ import { getLocale, experimentalStaticLocale, isDevelopment } from "../runtime.j
 /** @typedef {{}} Heatmap_LabelInputs */
 /** @typedef {{}} Heatmap_LessInputs */
 /** @typedef {{}} Heatmap_MoreInputs */
+/** @typedef {{}} Json_Editor_AddInputs */
+/** @typedef {{}} Json_Editor_Built_ByInputs */
+/** @typedef {{}} Json_Editor_CodeInputs */
+/** @typedef {{}} Json_Editor_EmptyInputs */
+/** @typedef {{}} Json_Editor_InvalidInputs */
+/** @typedef {{ n: NonNullable<unknown> }} Json_Editor_PartInputs */
+/** @typedef {{}} Json_Editor_RawInputs */
+/** @typedef {{ what: NonNullable<unknown> }} Json_Editor_RemoveInputs */
+/** @typedef {{}} Json_Editor_SharedInputs */
+/** @typedef {{}} Json_Editor_TextInputs */
 /** @typedef {{ column: NonNullable<unknown>, count: NonNullable<unknown> }} Kanban_ColumnInputs */
 /** @typedef {{ card: NonNullable<unknown> }} Kanban_DraggingInputs */
 /** @typedef {{ column: NonNullable<unknown> }} Kanban_MovedInputs */
@@ -5556,18 +5565,6 @@ export const doc_form_join_showing = /** @type {((inputs: Doc_Form_Join_ShowingI
 });
 /**
 
-* @param {Doc_Form_Json_InvalidInputs} inputs
-* @param {{ locale?: "en" | "ar" }} options
-* @returns {LocalizedString}
-*/
-export const doc_form_json_invalid = /** @type {((inputs?: Doc_Form_Json_InvalidInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Doc_Form_Json_InvalidInputs, { locale?: "en" | "ar" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ ?? options.locale ?? getLocale()
-	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
-	if (locale === "ar") return __ar.doc_form_json_invalid(inputs)
-	return __en.doc_form_json_invalid(inputs)
-});
-/**
-
 * @param {Doc_Form_LatitudeInputs} inputs
 * @param {{ locale?: "en" | "ar" }} options
 * @returns {LocalizedString}
@@ -7065,6 +7062,126 @@ export const heatmap_more = /** @type {((inputs?: Heatmap_MoreInputs, options?: 
 	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
 	if (locale === "ar") return __ar.heatmap_more(inputs)
 	return __en.heatmap_more(inputs)
+});
+/**
+
+* @param {Json_Editor_AddInputs} inputs
+* @param {{ locale?: "en" | "ar" }} options
+* @returns {LocalizedString}
+*/
+export const json_editor_add = /** @type {((inputs?: Json_Editor_AddInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Json_Editor_AddInputs, { locale?: "en" | "ar" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ ?? options.locale ?? getLocale()
+	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
+	if (locale === "ar") return __ar.json_editor_add(inputs)
+	return __en.json_editor_add(inputs)
+});
+/**
+
+* @param {Json_Editor_Built_ByInputs} inputs
+* @param {{ locale?: "en" | "ar" }} options
+* @returns {LocalizedString}
+*/
+export const json_editor_built_by = /** @type {((inputs?: Json_Editor_Built_ByInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Json_Editor_Built_ByInputs, { locale?: "en" | "ar" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ ?? options.locale ?? getLocale()
+	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
+	if (locale === "ar") return __ar.json_editor_built_by(inputs)
+	return __en.json_editor_built_by(inputs)
+});
+/**
+
+* @param {Json_Editor_CodeInputs} inputs
+* @param {{ locale?: "en" | "ar" }} options
+* @returns {LocalizedString}
+*/
+export const json_editor_code = /** @type {((inputs?: Json_Editor_CodeInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Json_Editor_CodeInputs, { locale?: "en" | "ar" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ ?? options.locale ?? getLocale()
+	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
+	if (locale === "ar") return __ar.json_editor_code(inputs)
+	return __en.json_editor_code(inputs)
+});
+/**
+
+* @param {Json_Editor_EmptyInputs} inputs
+* @param {{ locale?: "en" | "ar" }} options
+* @returns {LocalizedString}
+*/
+export const json_editor_empty = /** @type {((inputs?: Json_Editor_EmptyInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Json_Editor_EmptyInputs, { locale?: "en" | "ar" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ ?? options.locale ?? getLocale()
+	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
+	if (locale === "ar") return __ar.json_editor_empty(inputs)
+	return __en.json_editor_empty(inputs)
+});
+/**
+
+* @param {Json_Editor_InvalidInputs} inputs
+* @param {{ locale?: "en" | "ar" }} options
+* @returns {LocalizedString}
+*/
+export const json_editor_invalid = /** @type {((inputs?: Json_Editor_InvalidInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Json_Editor_InvalidInputs, { locale?: "en" | "ar" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ ?? options.locale ?? getLocale()
+	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
+	if (locale === "ar") return __ar.json_editor_invalid(inputs)
+	return __en.json_editor_invalid(inputs)
+});
+/**
+
+* @param {Json_Editor_PartInputs} inputs
+* @param {{ locale?: "en" | "ar" }} options
+* @returns {LocalizedString}
+*/
+export const json_editor_part = /** @type {((inputs: Json_Editor_PartInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Json_Editor_PartInputs, { locale?: "en" | "ar" }, {}>} */ ((inputs, options = {}) => {
+	const locale = /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ ?? options.locale ?? getLocale()
+	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
+	if (locale === "ar") return __ar.json_editor_part(inputs)
+	return __en.json_editor_part(inputs)
+});
+/**
+
+* @param {Json_Editor_RawInputs} inputs
+* @param {{ locale?: "en" | "ar" }} options
+* @returns {LocalizedString}
+*/
+export const json_editor_raw = /** @type {((inputs?: Json_Editor_RawInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Json_Editor_RawInputs, { locale?: "en" | "ar" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ ?? options.locale ?? getLocale()
+	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
+	if (locale === "ar") return __ar.json_editor_raw(inputs)
+	return __en.json_editor_raw(inputs)
+});
+/**
+
+* @param {Json_Editor_RemoveInputs} inputs
+* @param {{ locale?: "en" | "ar" }} options
+* @returns {LocalizedString}
+*/
+export const json_editor_remove = /** @type {((inputs: Json_Editor_RemoveInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Json_Editor_RemoveInputs, { locale?: "en" | "ar" }, {}>} */ ((inputs, options = {}) => {
+	const locale = /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ ?? options.locale ?? getLocale()
+	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
+	if (locale === "ar") return __ar.json_editor_remove(inputs)
+	return __en.json_editor_remove(inputs)
+});
+/**
+
+* @param {Json_Editor_SharedInputs} inputs
+* @param {{ locale?: "en" | "ar" }} options
+* @returns {LocalizedString}
+*/
+export const json_editor_shared = /** @type {((inputs?: Json_Editor_SharedInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Json_Editor_SharedInputs, { locale?: "en" | "ar" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ ?? options.locale ?? getLocale()
+	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
+	if (locale === "ar") return __ar.json_editor_shared(inputs)
+	return __en.json_editor_shared(inputs)
+});
+/**
+
+* @param {Json_Editor_TextInputs} inputs
+* @param {{ locale?: "en" | "ar" }} options
+* @returns {LocalizedString}
+*/
+export const json_editor_text = /** @type {((inputs?: Json_Editor_TextInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Json_Editor_TextInputs, { locale?: "en" | "ar" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ ?? options.locale ?? getLocale()
+	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
+	if (locale === "ar") return __ar.json_editor_text(inputs)
+	return __en.json_editor_text(inputs)
 });
 /**
 

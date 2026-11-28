@@ -400,7 +400,6 @@
 /** @typedef {{}} Doc_Form_Expand_AllInputs */
 /** @typedef {{ kind: NonNullable<unknown>, number: NonNullable<unknown> }} Doc_Form_Expand_RowInputs */
 /** @typedef {{ shown: NonNullable<unknown>, total: NonNullable<unknown> }} Doc_Form_Join_ShowingInputs */
-/** @typedef {{}} Doc_Form_Json_InvalidInputs */
 /** @typedef {{}} Doc_Form_LatitudeInputs */
 /** @typedef {{}} Doc_Form_LongitudeInputs */
 /** @typedef {{}} Doc_Form_Move_DownInputs */
@@ -526,6 +525,16 @@
 /** @typedef {{}} Heatmap_LabelInputs */
 /** @typedef {{}} Heatmap_LessInputs */
 /** @typedef {{}} Heatmap_MoreInputs */
+/** @typedef {{}} Json_Editor_AddInputs */
+/** @typedef {{}} Json_Editor_Built_ByInputs */
+/** @typedef {{}} Json_Editor_CodeInputs */
+/** @typedef {{}} Json_Editor_EmptyInputs */
+/** @typedef {{}} Json_Editor_InvalidInputs */
+/** @typedef {{ n: NonNullable<unknown> }} Json_Editor_PartInputs */
+/** @typedef {{}} Json_Editor_RawInputs */
+/** @typedef {{ what: NonNullable<unknown> }} Json_Editor_RemoveInputs */
+/** @typedef {{}} Json_Editor_SharedInputs */
+/** @typedef {{}} Json_Editor_TextInputs */
 /** @typedef {{ column: NonNullable<unknown>, count: NonNullable<unknown> }} Kanban_ColumnInputs */
 /** @typedef {{ card: NonNullable<unknown> }} Kanban_DraggingInputs */
 /** @typedef {{ column: NonNullable<unknown> }} Kanban_MovedInputs */
@@ -2371,10 +2380,6 @@ export const doc_form_join_showing = /** @type {(inputs: Doc_Form_Join_ShowingIn
 	return /** @type {LocalizedString} */ (`Showing ${i?.shown} of ${i?.total}.`)
 };
 
-export const doc_form_json_invalid = /** @type {(inputs: Doc_Form_Json_InvalidInputs) => LocalizedString} */ () => {
-	return /** @type {LocalizedString} */ (`Not valid JSON yet; it's saved once it is.`)
-};
-
 export const doc_form_latitude = /** @type {(inputs: Doc_Form_LatitudeInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`Latitude`)
 };
@@ -2885,6 +2890,46 @@ export const heatmap_less = /** @type {(inputs: Heatmap_LessInputs) => Localized
 
 export const heatmap_more = /** @type {(inputs: Heatmap_MoreInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`More`)
+};
+
+export const json_editor_add = /** @type {(inputs: Json_Editor_AddInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Add another`)
+};
+
+export const json_editor_built_by = /** @type {(inputs: Json_Editor_Built_ByInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Built by`)
+};
+
+export const json_editor_code = /** @type {(inputs: Json_Editor_CodeInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Code`)
+};
+
+export const json_editor_empty = /** @type {(inputs: Json_Editor_EmptyInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Empty`)
+};
+
+export const json_editor_invalid = /** @type {(inputs: Json_Editor_InvalidInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`That isn't valid JSON yet.`)
+};
+
+export const json_editor_part = /** @type {(inputs: Json_Editor_PartInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Part ${i?.n}`)
+};
+
+export const json_editor_raw = /** @type {(inputs: Json_Editor_RawInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Edit as JSON`)
+};
+
+export const json_editor_remove = /** @type {(inputs: Json_Editor_RemoveInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`Remove ${i?.what}`)
+};
+
+export const json_editor_shared = /** @type {(inputs: Json_Editor_SharedInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Shared value`)
+};
+
+export const json_editor_text = /** @type {(inputs: Json_Editor_TextInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Text`)
 };
 
 export const kanban_column = /** @type {(inputs: Kanban_ColumnInputs) => LocalizedString} */ (i) => {

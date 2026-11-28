@@ -34,6 +34,7 @@ import "../../primitives/forms/select.ts";
 import "../../primitives/forms/text-input.ts";
 import "../../primitives/forms/textarea.ts";
 import "../ai/assist.ts";
+import "./json-editor.ts";
 import "../../primitives/layout/box.ts";
 import "../../primitives/layout/flex.ts";
 import "../../primitives/layout/grid.ts";
@@ -152,7 +153,6 @@ export class UiDocForm extends LightElement {
   @property({ attribute: false }) user: Data | null = null;
 
   @state() private _folded = new Map<string, boolean>();
-  @state() private _badJson = new Map<string, string>();
   @state() private _touched = new Set<string>();
   @property() today = "";
   @property() what = "";
@@ -886,30 +886,14 @@ export class UiDocForm extends LightElement {
               : nothing
           }`;
       case "json": {
-        const k = `${f.name}`;
-        const bad = this._badJson.get(k);
-        return html`<ui-textarea
-            aria-label=${label}
-            .color=${bad != null || color ? "error" : undefined}
-            mono
-            .rows=${f.admin?.rows ?? 8}
-            .value=${bad ?? (v == null ? "" : JSON.stringify(v, null, 2))}
-            .readonly=${disabled}
-            width="full"
-            @input=${(e: Event) => {
-              const raw = (e.target as HTMLTextAreaElement).value;
-              const next = new Map(this._badJson);
-              try {
-                const parsed: unknown = raw.trim() ? JSON.parse(raw) : null;
-                next.delete(k);
-                this._badJson = next;
-                set(parsed);
-              } catch {
-                this._badJson = next.set(k, raw);
-              }
-            }}
-          ></ui-textarea>
-          ${bad != null ? html`<ui-text variant="body-md" color="error">${m.doc_form_json_invalid()}</ui-text>` : nothing}`;
+        const from = (f.admin as { custom?: { words?: string } } | undefined)?.custom?.words;
+        return html`<ui-json-editor
+          .label=${label}
+          .value=${(v ?? null) as never}
+          .words=${(from && data[from] && typeof data[from] === "object" ? data[from] : {}) as Record<string, string>}
+          .readonly=${disabled}
+          @ui-change=${(e: CustomEvent<{ value: unknown }>) => set(e.detail.value)}
+        ></ui-json-editor>`;
       }
       case "checkbox":
         return html`<ui-checkbox

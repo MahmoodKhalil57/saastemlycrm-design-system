@@ -107,7 +107,6 @@
   "doc_form_expand_all": "Expand all",
   "doc_form_expand_row": "Expand {kind} {number}",
   "doc_form_join_showing": "Showing {shown} of {total}.",
-  "doc_form_json_invalid": "Not valid JSON yet; it's saved once it is.",
   "doc_form_latitude": "Latitude",
   "doc_form_longitude": "Longitude",
   "doc_form_move_down": "Move down",
@@ -164,5 +163,15 @@
   "pagination_next": "Next page",
   "pagination_page_of": "Page {page} of {total}",
   "pagination_pages_range": "Pages {from} to {to}",
-  "pagination_previous": "Previous page"
+  "pagination_previous": "Previous page",
+  "json_editor_code": "Code",
+  "json_editor_empty": "Empty",
+  "json_editor_text": "Text",
+  "json_editor_shared": "Shared value",
+  "json_editor_built_by": "Built by",
+  "json_editor_part": "Part {n}",
+  "json_editor_remove": "Remove {what}",
+  "json_editor_add": "Add another",
+  "json_editor_raw": "Edit as JSON",
+  "json_editor_invalid": "That isn't valid JSON yet."
 }
