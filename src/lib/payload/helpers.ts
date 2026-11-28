@@ -24,7 +24,11 @@ export const reply = (body: unknown, status = 200) => Response.json(body, { stat
 
 export const refuse = (message: string, status = 403) => reply({ errors: [{ message }] }, status);
 
-export async function findAll(req: PayloadRequest, collection: string, where?: Record<string, unknown>) {
+export async function findAll(
+  req: { payload: Pick<PayloadRequest["payload"], "find"> },
+  collection: string,
+  where?: Record<string, unknown>,
+) {
   const found = await req.payload.find({
     collection,
     pagination: false,

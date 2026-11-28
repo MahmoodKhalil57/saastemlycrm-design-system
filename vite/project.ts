@@ -41,7 +41,11 @@ function entry(root: string, clients: string[]) {
   return [
     'import "saastemlycrm-design-system/styles.css";',
     'import { startDashboard } from "saastemlycrm-design-system/app";',
-    `import config from ${at("payloadcms-config/config.ts")};`,
+    'import { dashboardOf } from "saastemlycrm-design-system/contracts";',
+    `import backend from ${at("payloadcms-config-backend/config.ts")};`,
+    `import frontend from ${at("payloadcms-config-frontend/config.ts")};`,
+    `import { code } from ${at("lib/code-frontend.ts")};`,
+    "const config = dashboardOf(backend, frontend, code);",
     `import * as seed from ${at("lib/seed.ts")};`,
     ...clients.map((c, i) => `import { client as c${i} } from ${JSON.stringify(c)};`),
     "let part = {};",
@@ -115,7 +119,7 @@ export function defineProject(options: ProjectOptions) {
     ` * This is a minified build delivered only to run the application in your browser.\n` +
     ` * Copying, redistribution, or reverse engineering of this bundle is not permitted. */`;
   const ownSource = new RegExp(
-    `^${posix(root).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/(payloadcms-config|custom-ts|lib|state-machines|validators|transformers)/.*\\.ts$`,
+    `^${posix(root).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/(payloadcms-config-backend|payloadcms-config-frontend|custom-ts-backend|custom-ts-frontend|lib|state-machines|validators|transformers)/.*\\.ts$`,
   );
   const ignored = [...IGNORED, ...Object.values(apps).map((d) => `${d}/**`), ...ignore];
 
@@ -163,7 +167,15 @@ export function defineProject(options: ProjectOptions) {
         },
         overrides: [
           {
-            files: ["payloadcms-config/**", "custom-ts/**", "lib/**", "state-machines/**", "test-features/**"],
+            files: [
+              "payloadcms-config-backend/**",
+              "payloadcms-config-frontend/**",
+              "custom-ts-backend/**",
+              "custom-ts-frontend/**",
+              "lib/**",
+              "state-machines/**",
+              "test-features/**",
+            ],
             rules: {
               "no-restricted-imports": [
                 "error",

@@ -16,12 +16,16 @@ export type CodeName<R, F = Fn> = { [K in keyof R & string]: R[K] extends F ? K 
 
 export type Ref<R, F = Fn> = `#${CodeName<R, F>}`;
 
-export type Coded<T, R> = T extends Fn
+export const FRONTEND_KEYS = ["condition"] as const;
+
+type FrontendKey = (typeof FRONTEND_KEYS)[number];
+
+export type Coded<T, R, F = R> = T extends Fn
   ? Ref<R, T>
   : T extends readonly (infer E)[]
-    ? Coded<E, R>[]
+    ? Coded<E, R, F>[]
     : T extends object
-      ? { [K in keyof T]: Coded<T[K], R> }
+      ? { [K in keyof T]: K extends FrontendKey ? Coded<T[K], F, F> : Coded<T[K], R, F> }
       : T;
 
 type Step<T, K> = T extends unknown
@@ -51,12 +55,12 @@ export function registry<M extends Modules>(modules: M): Registry<M> {
 
 const REF = /^#[A-Za-z_$][\w$-]*(\.[A-Za-z_$][\w$-]*)+$/;
 
-export function resolveCode<T>(value: unknown, code: object): T {
+export function resolveCode<T>(value: unknown, code: object, only?: readonly string[]): T {
   const table = code as Record<string, unknown>;
   const seen = new Map<object, unknown>();
-  const walk = (v: unknown): unknown => {
+  const walk = (v: unknown, inside = !only): unknown => {
     if (typeof v === "string") {
-      if (!REF.test(v)) return v;
+      if (!inside || !REF.test(v)) return v;
       const fn = table[v.slice(1)];
       if (typeof fn !== "function") throw new Error(`No code is registered as "${v.slice(1)}" (referenced as "${v}").`);
       return fn;
@@ -65,14 +69,14 @@ export function resolveCode<T>(value: unknown, code: object): T {
       if (seen.has(v)) return seen.get(v);
       const out: unknown[] = [];
       seen.set(v, out);
-      for (const x of v) out.push(walk(x));
+      for (const x of v) out.push(walk(x, inside));
       return out;
     }
     if (v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) {
       if (seen.has(v)) return seen.get(v);
       const out: Record<string, unknown> = {};
       seen.set(v, out);
-      for (const [k, x] of Object.entries(v)) out[k] = walk(x);
+      for (const [k, x] of Object.entries(v)) out[k] = walk(x, inside || !!only?.includes(k));
       return out;
     }
     return v;
