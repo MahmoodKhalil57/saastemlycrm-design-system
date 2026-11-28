@@ -31,6 +31,10 @@ import type { Tone } from "../primitives/data/tag.ts";
 import type { DocumentViewSpec, GlobalViewSpec } from "../../lib/widgets/widget.ts";
 import "../widgets/host.ts";
 import { viewElement } from "../../lib/dashboard/view-element.ts";
+import { actionsOf } from "../../lib/widgets/data.ts";
+import type { WidgetScope } from "../../lib/widgets/widget.ts";
+import { actionBar } from "../widgets/blocks.ts";
+import type { ViewContext } from "../widgets/registry.ts";
 
 type Data = Record<string, unknown>;
 
@@ -110,6 +114,8 @@ export class DashboardEditView extends LightElement {
   @property() docId = "";
   @property() globalSlug = "";
   @property({ attribute: false }) access!: Access;
+  @property({ attribute: false }) ctx: ViewContext | null = null;
+  @property({ attribute: false }) scope: WidgetScope | null = null;
   @property({ attribute: false }) user: (Doc & { collection: string }) | null = null;
   @property() tab = "";
   @property({ type: Boolean }) embedded = false;
@@ -187,6 +193,22 @@ export class DashboardEditView extends LightElement {
   private get _fields(): FieldLike[] {
     if (this.globalSlug) return fieldsOf(this._p.globalOf(this.globalSlug)!);
     return formFields(this._p.collectionOf(this.slug)!);
+  }
+
+  private _recordActions() {
+    const c = this.slug ? this._p.collectionOf(this.slug) : undefined;
+    const ctx = this.ctx;
+    if (!c || !ctx || !this.scope || !this.doc || this.dirty) return nothing;
+    const list = actionsOf(collectionSettings(c).actions, this.doc, this.scope);
+    if (!list.length) return nothing;
+    return actionBar(list, {
+      ...ctx,
+      run: (a) => {
+        const done = ctx.run(a);
+        if (done) void done.then(() => this._load());
+        return done;
+      },
+    });
   }
 
   private async _load() {
@@ -752,7 +774,7 @@ export class DashboardEditView extends LightElement {
 
     const summary = this._summary();
     const status = this.dirty ? html`<ui-tag tone="warning">${m.edit_view_unsaved()}</ui-tag>` : nothing;
-    const actions = html`${
+    const actions = html`${this._recordActions()}${
       canDelete
         ? html`<ui-button variant="text" color="error" size="xs" @click=${() => (this.confirmDelete = true)}
             >${m.edit_view_delete()}</ui-button

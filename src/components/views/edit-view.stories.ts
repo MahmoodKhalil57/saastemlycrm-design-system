@@ -286,3 +286,36 @@ export const Embedded = meta.story({
     await expect(canvas.getByRole("textbox", { name: /Title/ })).toHaveValue("Warehouse fit-out");
   },
 });
+
+const withActions = {
+  ...config,
+  collections: config.collections.map((c) =>
+    c.slug === "deals"
+      ? {
+          ...c,
+          custom: {
+            ...c.custom,
+            actions: [{ label: "Mark as won", main: true, call: { path: "/deals/$row.id/won" } }],
+          },
+        }
+      : c,
+  ),
+} as typeof config;
+
+export const RecordActions = meta.story({
+  name: "Record actions",
+  decorators: [withDashboard(() => testDashboard({ config: withActions, seedUsers, data: data() }))],
+  render: (a: Args) =>
+    html`<dashboard-edit-view
+      .slug=${a.slug}
+      .docId=${a.docId}
+      .access=${a.access}
+      .user=${maya}
+      .ctx=${{ run: () => Promise.resolve() } as never}
+      .scope=${{ user: maya, params: {} } as never}
+    ></dashboard-edit-view>`,
+  play: async ({ canvas, canvasElement }) => {
+    await loaded(canvasElement);
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Mark as won" })).toBeVisible());
+  },
+});

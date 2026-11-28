@@ -1208,6 +1208,8 @@ export class AppWidget extends LightElement {
         .spec=${d}
         .access=${this.host.access}
         .user=${this.host.user}
+        .ctx=${this.host.ctx}
+        .scope=${this.host.scope}
         @dashboard-doc-state=${(e: CustomEvent<{ title: string }>) => (this.docTitle = e.detail.title)}
       ></dashboard-edit-view>`;
     } else {

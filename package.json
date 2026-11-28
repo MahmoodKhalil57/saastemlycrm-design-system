@@ -1,6 +1,6 @@
 {
   "name": "saastemlycrm-design-system",
-  "version": "1.15.1",
+  "version": "1.16.0",
   "private": true,
   "description": "SaastemlyCRM's design system (Lit + daisyUI, Material Design 3 roles), the dashboard app and the contracts a Payload project implements.",
   "files": [
@@ -78,7 +78,7 @@
     "payload": "3.94.0",
     "playwright": "^1.65.1",
     "storybook": "11.0.0-rc.0",
-    "test-runner": "git+https://github.com/MahmoodKhalil57/test-runner.git#v1.14.1",
+    "test-runner": "git+https://github.com/MahmoodKhalil57/test-runner.git#v1.14.2",
     "typescript": "~6.0.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
     "vite-plus": "1.7.0"
