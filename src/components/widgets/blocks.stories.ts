@@ -1244,6 +1244,14 @@ export const GroupedActionBar = meta.story({
       [
         { label: "Start site preview", icon: "play", tone: "success", group: "Run", call: { path: "/run" } },
         { label: "Stop desktop app", icon: "stop", tone: "error", group: "Run", call: { path: "/stop" } },
+        {
+          label: "Publish cf",
+          icon: "upload",
+          group: "Run",
+          disabled: true,
+          reason: "Set up the Cloudflare Worker first.",
+          call: { path: "/publish" },
+        },
         { label: "Fetch", icon: "arrow-down", group: "Git", call: { path: "/fetch" } },
         { label: "Push 2 commits", icon: "arrow-up", tone: "warning", group: "Git", call: { path: "/push" } },
         { label: "Refresh from disk", icon: "sync", main: true, group: "Git", call: { path: "/refresh" } },
@@ -1262,6 +1270,10 @@ export const GroupedActionBar = meta.story({
     ]);
     await expect(host(canvas.getByRole("button", { name: "Start site preview" })).color).toBe("success");
     await expect(host(canvas.getByRole("button", { name: "Stop desktop app" })).color).toBe("error");
+    await expect(canvas.getByRole("button", { name: "Publish cf" })).toBeDisabled();
+    const run = canvas.getByRole("group", { name: "Run" });
+    await expect(run.querySelectorAll("ui-button")).toHaveLength(3);
+    await expect(run.textContent).toContain("Publish cf: Set up the Cloudflare Worker first.");
     await userEvent.click(canvas.getByRole("button", { name: "Stop desktop app" }));
     await expect(args.run).toHaveBeenCalledTimes(1);
   },

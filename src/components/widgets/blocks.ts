@@ -91,10 +91,15 @@ export function actionBar(items: Action[] | undefined, ctx: ViewContext) {
       ? html`<div
           role="group"
           aria-label=${label}
-          class="flex flex-wrap items-center gap-1 rounded-field bg-surface-container-low py-1 ps-3 pe-1"
+          class="flex flex-col gap-1 rounded-field bg-surface-container-low py-1 ps-3 pe-1"
         >
-          <ui-text variant="label-sm" color="muted">${label}</ui-text>
-          ${list.map((a) => withReason(a, ctx))}
+          <div class="flex flex-wrap items-center gap-1">
+            <ui-text variant="label-sm" color="muted">${label}</ui-text>
+            ${list.map((a) => action(a, ctx))}
+          </div>
+          ${list
+            .filter((a) => a.disabled && a.reason)
+            .map((a) => html`<ui-text variant="body-sm" color="muted">${a.label}: ${a.reason}</ui-text>`)}
         </div>`
       : list.map((a) => withReason(a, ctx)),
   );
