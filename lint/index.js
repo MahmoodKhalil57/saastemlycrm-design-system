@@ -491,7 +491,7 @@ const TEXT_KEYS = new Set([
   "titleSuffix",
 ]);
 const WORD_LISTS = new Set(["synonyms", "statusWords"]);
-const CONFIG_DIRS = ["payloadcms-config-backend", "payloadcms-config-frontend", "state-machines"];
+const CONFIG_DIRS = ["payloadcms-config-backend", "payloadcms-config-frontend", "business-sm"];
 const ARABIC = /\p{Script=Arabic}/u;
 const LETTERS = /\p{L}/u;
 

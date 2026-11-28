@@ -119,7 +119,7 @@ export function defineProject(options: ProjectOptions) {
     ` * This is a minified build delivered only to run the application in your browser.\n` +
     ` * Copying, redistribution, or reverse engineering of this bundle is not permitted. */`;
   const ownSource = new RegExp(
-    `^${posix(root).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/(payloadcms-config-backend|payloadcms-config-frontend|custom-ts-backend|custom-ts-frontend|lib|state-machines|validators|transformers)/.*\\.ts$`,
+    `^${posix(root).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/(payloadcms-config-backend|payloadcms-config-frontend|custom-ts-backend|custom-ts-frontend|lib|business-sm|validators|transformers)/.*\\.ts$`,
   );
   const ignored = [...IGNORED, ...Object.values(apps).map((d) => `${d}/**`), ...ignore];
 
@@ -173,8 +173,8 @@ export function defineProject(options: ProjectOptions) {
               "custom-ts-backend/**",
               "custom-ts-frontend/**",
               "lib/**",
-              "state-machines/**",
-              "test-features/**",
+              "business-sm/**",
+              "test-sm/**",
             ],
             rules: {
               "no-restricted-imports": [

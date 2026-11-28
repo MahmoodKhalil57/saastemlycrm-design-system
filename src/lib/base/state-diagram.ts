@@ -33,9 +33,77 @@ export interface DiagramLayout {
   transitions: PlacedTransition[];
   width: number;
   height: number;
+  node: { width: number; height: number };
 }
 
 export const NODE = { width: 168, height: 44, gapX: 88, gapY: 32, pad: 16, loop: 28 } as const;
+export const TREE_NODE = { width: 240, height: 64, gapX: 24, gapY: 36, pad: 16 } as const;
+
+export function isTree(states: readonly DiagramState[], transitions: readonly DiagramTransition[]): boolean {
+  const start = states.find((s) => s.initial)?.id ?? states[0]?.id;
+  const parents = new Map<string, number>();
+  for (const t of transitions) parents.set(t.to, (parents.get(t.to) ?? 0) + 1);
+  return states.every((s) => (s.id === start ? !parents.has(s.id) : parents.get(s.id) === 1));
+}
+
+export function layoutTree(
+  states: readonly DiagramState[],
+  transitions: readonly DiagramTransition[],
+  { rtl = false }: { rtl?: boolean } = {},
+): DiagramLayout {
+  const N = TREE_NODE;
+  const start = states.find((s) => s.initial)?.id ?? states[0]?.id;
+  const children = new Map<string, string[]>();
+  for (const t of transitions) children.set(t.from, [...(children.get(t.from) ?? []), t.to]);
+  const column = new Map<string, number>();
+  const depth = new Map<string, number>();
+  let leaves = 0;
+  const place = (id: string, d: number): number => {
+    depth.set(id, d);
+    const kids = children.get(id) ?? [];
+    const c = kids.length ? kids.map((k) => place(k, d + 1)).reduce((a, b) => a + b, 0) / kids.length : leaves++;
+    column.set(id, c);
+    return c;
+  };
+  if (start !== undefined) place(start, 0);
+  const width = N.pad * 2 + Math.max(1, leaves) * N.width + Math.max(0, leaves - 1) * N.gapX;
+  const deepest = Math.max(0, ...depth.values());
+  const height = N.pad * 2 + (deepest + 1) * N.height + deepest * N.gapY;
+  const placed = states
+    .filter((s) => column.has(s.id))
+    .map((s): PlacedState => {
+      const left = N.pad + column.get(s.id)! * (N.width + N.gapX);
+      return {
+        id: s.id,
+        rank: depth.get(s.id)!,
+        row: column.get(s.id)!,
+        x: rtl ? width - left - N.width : left,
+        y: N.pad + depth.get(s.id)! * (N.height + N.gapY),
+        reachable: true,
+      };
+    });
+  const at = new Map(placed.map((p) => [p.id, p]));
+  const lines = transitions.flatMap((t): PlacedTransition[] => {
+    const a = at.get(t.from);
+    const b = at.get(t.to);
+    if (!a || !b) return [];
+    const sx = a.x + N.width / 2;
+    const sy = a.y + N.height;
+    const ex = b.x + N.width / 2;
+    const ey = b.y;
+    const bend = (ey - sy) / 2;
+    return [
+      {
+        ...t,
+        back: false,
+        path: `M ${sx} ${sy} C ${sx} ${sy + bend}, ${ex} ${ey - bend}, ${ex} ${ey}`,
+        labelX: (sx + ex) / 2,
+        labelY: (sy + ey) / 2,
+      },
+    ];
+  });
+  return { states: placed, transitions: lines, width, height, node: { width: N.width, height: N.height } };
+}
 
 export function ranksOf(
   states: readonly DiagramState[],
@@ -143,5 +211,5 @@ export function layoutDiagram(
       },
     ];
   });
-  return { states: placed, transitions: lines, width, height };
+  return { states: placed, transitions: lines, width, height, node: { width: NODE.width, height: NODE.height } };
 }

@@ -1,7 +1,13 @@
 import { html, nothing, svg } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { isRtl } from "../../../lib/base/reading.ts";
-import { NODE, layoutDiagram, type DiagramState, type DiagramTransition } from "../../../lib/base/state-diagram.ts";
+import {
+  isTree,
+  layoutDiagram,
+  layoutTree,
+  type DiagramState,
+  type DiagramTransition,
+} from "../../../lib/base/state-diagram.ts";
 import { m } from "../../../lib/i18n/index.ts";
 import { rcva } from "../../../lib/base/variants.ts";
 import { LightElement } from "../../base/light-element.ts";
@@ -31,8 +37,12 @@ export const stateDiagramNode = rcva(
     },
   },
 );
-export const stateDiagramName = rcva("line-clamp-2", {
-  variants: { current: { true: "text-on-primary-container", false: "text-on-surface" } },
+export const stateDiagramJunction = rcva("fill-current text-outline");
+export const stateDiagramName = rcva("", {
+  variants: {
+    current: { true: "text-on-primary-container", false: "text-on-surface" },
+    lines: { "2": "line-clamp-2", "3": "line-clamp-3" },
+  },
 });
 export const stateDiagramList = rcva("sr-only");
 
@@ -44,6 +54,7 @@ export class UiStateDiagram extends LightElement {
   @property({ attribute: false }) transitions: DiagramTransition[] = [];
   @property() current = "";
   @property() label = "";
+  @property() direction: "right" | "down" = "right";
   #marker = `ui-state-diagram-arrow-${next++}`;
 
   #name(id: string) {
@@ -57,7 +68,11 @@ export class UiStateDiagram extends LightElement {
 
   render() {
     const rtl = isRtl(this);
-    const layout = layoutDiagram(this.states, this.transitions, { rtl });
+    const down = this.direction === "down" && isTree(this.states, this.transitions);
+    const layout = down
+      ? layoutTree(this.states, this.transitions, { rtl })
+      : layoutDiagram(this.states, this.transitions, { rtl });
+    const NODE = layout.node;
     const start = this.states.find((s) => s.initial)?.id ?? this.states[0]?.id;
     const first = layout.states.find((s) => s.id === start);
     const lead = 12;
@@ -84,11 +99,15 @@ export class UiStateDiagram extends LightElement {
             </marker>
           </defs>
           ${
-            first
+            first && down
               ? svg`<path class=${stateDiagramEdge({ back: false })} marker-end="url(#${this.#marker})" d="M ${
-                  rtl ? first.x + NODE.width + lead : first.x - lead
-                } ${first.y + NODE.height / 2} L ${rtl ? first.x + NODE.width : first.x} ${first.y + NODE.height / 2}"></path>`
-              : nothing
+                  first.x + NODE.width / 2
+                } ${Math.max(0, first.y - lead)} L ${first.x + NODE.width / 2} ${first.y}"></path>`
+              : first
+                ? svg`<path class=${stateDiagramEdge({ back: false })} marker-end="url(#${this.#marker})" d="M ${
+                    rtl ? first.x + NODE.width + lead : first.x - lead
+                  } ${first.y + NODE.height / 2} L ${rtl ? first.x + NODE.width : first.x} ${first.y + NODE.height / 2}"></path>`
+                : nothing
           }
           ${layout.transitions.map(
             (t) =>
@@ -96,12 +115,23 @@ export class UiStateDiagram extends LightElement {
           )}
           ${layout.states.map((s) => {
             const state = this.states.find((x) => x.id === s.id)!;
+            if (state.label === "") {
+              const mid = s.y + NODE.height / 2;
+              const centre = s.x + NODE.width / 2;
+              const through = down
+                ? `M ${centre} ${s.y} L ${centre} ${s.y + NODE.height}`
+                : `M ${s.x} ${mid} L ${s.x + NODE.width} ${mid}`;
+              return svg`<g class=${stateDiagramJunction()} data-state=${s.id}>
+                <path class=${stateDiagramEdge({ back: false })} d=${through}></path>
+                <circle cx=${centre} cy=${mid} r="4"></circle>
+              </g>`;
+            }
             return svg`<foreignObject x=${s.x} y=${s.y} width=${NODE.width} height=${NODE.height}>
               <div
                 xmlns="http://www.w3.org/1999/xhtml"
                 class=${stateDiagramNode({ current: s.id === this.current, final: !!state.final, reachable: s.reachable })}
                 data-state=${s.id}
-              ><span class=${stateDiagramName({ current: s.id === this.current })}>${state.label ?? s.id}</span></div>
+              ><span class=${stateDiagramName({ current: s.id === this.current, lines: down ? "3" : "2" })} title=${state.label ?? s.id}>${state.label ?? s.id}</span></div>
             </foreignObject>`;
           })}
           ${layout.transitions.map(

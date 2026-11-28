@@ -4,6 +4,7 @@ import type { DiagramState, DiagramTransition } from "../base/state-diagram.ts";
 export interface MachineMove {
   target: string;
   guard?: string;
+  meta?: { label?: string } & Record<string, unknown>;
 }
 
 export type MachineTarget = string | MachineMove | readonly (string | MachineMove)[];
@@ -77,7 +78,7 @@ export function diagramOf(
   return {
     states: Object.entries(config.states).map(([id, s]) => ({
       id,
-      label: localize(s.meta?.label ?? named.get(id) ?? id),
+      label: s.meta?.label === "" ? "" : localize(s.meta?.label ?? named.get(id) ?? id),
       ...(id === config.initial ? { initial: true } : {}),
       ...(s.type === "final" ? { final: true } : {}),
     })),
@@ -86,7 +87,7 @@ export function diagramOf(
         movesOf(target).map((move) => ({
           from,
           to: move.target,
-          label: events[event] === undefined ? event : localize(events[event]),
+          label: move.meta?.label ?? (events[event] === undefined ? event : localize(events[event])),
           ...(move.guard
             ? { guard: guards[move.guard] === undefined ? move.guard : localize(guards[move.guard]) }
             : {}),
@@ -104,3 +105,12 @@ export const machineBlock = (
   ...diagramOf(config, names),
   ...(current ? { current } : {}),
 });
+
+export function stepsDiagramOf(config: MachineConfig): { states: DiagramState[]; transitions: DiagramTransition[] } {
+  const d = diagramOf(config);
+  const into = new Map(d.transitions.map((t) => [t.to, t.label]));
+  return {
+    states: d.states.map((s) => (s.final || s.initial ? s : { ...s, label: into.get(s.id) ?? s.label })),
+    transitions: d.transitions.map((t) => ({ ...t, label: "" })),
+  };
+}

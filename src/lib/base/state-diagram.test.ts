@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
-import { NODE, layoutDiagram, ranksOf, type DiagramState, type DiagramTransition } from "./state-diagram";
+import {
+  NODE,
+  TREE_NODE,
+  isTree,
+  layoutDiagram,
+  layoutTree,
+  ranksOf,
+  type DiagramState,
+  type DiagramTransition,
+} from "./state-diagram";
 
 const states: DiagramState[] = [
   { id: "Pending", initial: true },
@@ -75,5 +84,45 @@ describe("layoutDiagram", () => {
 
   it("skips transitions to states that are not drawn", () => {
     expect(layoutDiagram(states, [{ from: "Pending", to: "Missing", label: "x" }]).transitions).toEqual([]);
+  });
+});
+
+describe("layoutTree", () => {
+  const tree: DiagramState[] = [
+    { id: "start", initial: true },
+    { id: "a" },
+    { id: "b" },
+    { id: "c" },
+    { id: "one", final: true },
+    { id: "two", final: true },
+  ];
+  const edges: DiagramTransition[] = [
+    { from: "start", to: "a", label: "" },
+    { from: "a", to: "b", label: "" },
+    { from: "a", to: "c", label: "" },
+    { from: "b", to: "one", label: "" },
+    { from: "c", to: "two", label: "" },
+  ];
+  const layout = layoutTree(tree, edges);
+  const at = (id: string) => layout.states.find((s) => s.id === id)!;
+
+  it("recognises a tree and refuses a graph with a shared or missing parent", () => {
+    expect(isTree(tree, edges)).toBe(true);
+    expect(isTree(tree, [...edges, { from: "b", to: "two", label: "" }])).toBe(false);
+    expect(isTree(tree, edges.slice(1))).toBe(false);
+  });
+
+  it("runs top to bottom with one column per scenario and parents centred over their children", () => {
+    expect([at("start").rank, at("a").rank, at("b").rank, at("one").rank]).toEqual([0, 1, 2, 3]);
+    expect(at("one").x).toBeLessThan(at("two").x);
+    expect(at("a").x).toBe((at("b").x + at("c").x) / 2);
+    expect(at("one").y).toBeGreaterThan(at("b").y);
+  });
+
+  it("fits every node inside the drawing", () => {
+    for (const s of layout.states) {
+      expect(s.x + TREE_NODE.width).toBeLessThanOrEqual(layout.width - TREE_NODE.pad);
+      expect(s.y + TREE_NODE.height).toBeLessThanOrEqual(layout.height - TREE_NODE.pad);
+    }
   });
 });
