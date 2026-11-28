@@ -26,7 +26,7 @@ const meta = preview.type<{ args: { text: string; onClick: () => void } }>().met
   argTypes: {
     text: { control: "text", description: "The button's label (its content)." },
     variant: { control: "select", options: ["filled", "tonal", "outlined", "text", "elevated"] },
-    color: { control: "select", options: ["primary", "secondary", "error"] },
+    color: { control: "select", options: ["primary", "secondary", "error", "success", "warning"] },
     size: { control: "inline-radio", options: ["xs", "sm", "md"] },
     justify: { control: "inline-radio", options: ["start", "center", "end"] },
     onClick: { table: { category: "events" } },
@@ -113,6 +113,28 @@ export const Colours = meta.story({
     <ui-button variant="tonal" color="error">Delete</ui-button>
     <ui-button variant="outlined" color="error">Delete</ui-button>
   `,
+});
+
+export const StartAndStop = meta.story({
+  name: "Start and stop colours",
+  render: () => html`
+    <ui-button variant="tonal" color="success"><ui-icon name="play" size="sm"></ui-icon>Start</ui-button>
+    <ui-button variant="tonal" color="error"><ui-icon name="stop" size="sm"></ui-icon>Stop</ui-button>
+    <ui-button variant="tonal" color="warning"><ui-icon name="arrow-up" size="sm"></ui-icon>Push 2 commits</ui-button>
+    <ui-button color="success">Start</ui-button>
+    <ui-button color="warning">Push</ui-button>
+    <ui-button variant="text" color="success">Start</ui-button>
+  `,
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole("button").map((b) => b.textContent?.trim())).toEqual([
+      "Start",
+      "Stop",
+      "Push 2 commits",
+      "Start",
+      "Push",
+      "Start",
+    ]);
+  },
 });
 
 export const Sizes = meta.story({

@@ -21,7 +21,7 @@ export const tag = (t: Tag) => html`<ui-tag .tone=${t.tone ?? "neutral"} .icon=$
 const isLink = (a: Action) => !!a.href && !a.call && !a.print;
 
 const look = (a: Action, linkLook: "text" | "tonal") => (a.main ? "filled" : isLink(a) ? linkLook : "tonal");
-const actionColor = (a: Action) => (a.tone === "error" ? "error" : a.main ? "primary" : undefined);
+const actionColor = (a: Action) => a.tone ?? (a.main ? "primary" : undefined);
 
 const DOUBLE_CLICK_MS = 500;
 const finished = new WeakMap<Element, number>();
@@ -55,6 +55,15 @@ const withReason = (a: Action, ctx: ViewContext) =>
       >`
     : action(a, ctx);
 
+function grouped(list: Action[]): [string, Action[]][] {
+  const groups = new Map<string, Action[]>();
+  for (const a of list) {
+    const key = a.group ?? "";
+    groups.set(key, [...(groups.get(key) ?? []), a]);
+  }
+  return [...groups];
+}
+
 export function actionBar(items: Action[] | undefined, ctx: ViewContext) {
   if (!items?.length) return nothing;
   const links = items.filter(isLink).map((a): Action => ({ ...a, main: false }));
@@ -77,7 +86,18 @@ export function actionBar(items: Action[] | undefined, ctx: ViewContext) {
         ></ui-dropdown>`
       : nothing
   }`;
-  const buttons = ordered.map((a) => withReason(a, ctx));
+  const buttons = grouped(ordered).map(([label, list]) =>
+    label
+      ? html`<div
+          role="group"
+          aria-label=${label}
+          class="flex flex-wrap items-center gap-1 rounded-field bg-surface-container-low py-1 ps-3 pe-1"
+        >
+          <ui-text variant="label-sm" color="muted">${label}</ui-text>
+          ${list.map((a) => withReason(a, ctx))}
+        </div>`
+      : list.map((a) => withReason(a, ctx)),
+  );
   if (!links.length || !ordered.length)
     return html`<ui-flex gap="2" align="center" wrap>${links.length ? linkRow : buttons}</ui-flex>`;
   return html`<ui-flex gap="2" align="center" justify="between" wrap>

@@ -100,7 +100,9 @@ export interface PromptField {
 }
 
 export type Action = ActionBase & Emphasis & Reversal;
-export type Emphasis = { main?: false; tone?: "error" } | { main?: boolean; tone?: never };
+export type ActionTone = "error" | "success" | "warning";
+
+export type Emphasis = { main?: false; tone?: ActionTone } | { main?: boolean; tone?: never };
 
 export type UndoCall = NonNullable<ActionBase["call"]> & { done?: string };
 
@@ -110,7 +112,8 @@ interface ActionBase {
   label: string;
   icon?: IconName;
   main?: boolean;
-  tone?: "error";
+  tone?: ActionTone;
+  group?: string;
   href?: string;
   call?: { method?: "POST" | "PATCH" | "DELETE"; path: string; body?: Record<string, unknown> };
   confirm?: { heading: string; text?: string; label: string; tone?: "primary" | "error" };

@@ -1236,3 +1236,33 @@ export const Custom = meta.story({
     await expect(args.mount).toHaveBeenCalledWith("ui-speak", {}, undefined);
   },
 });
+
+export const GroupedActionBar = meta.story({
+  name: "Action bar in labelled groups",
+  render: (args) =>
+    html`${actionBar(
+      [
+        { label: "Start site preview", icon: "play", tone: "success", group: "Run", call: { path: "/run" } },
+        { label: "Stop desktop app", icon: "stop", tone: "error", group: "Run", call: { path: "/stop" } },
+        { label: "Fetch", icon: "arrow-down", group: "Git", call: { path: "/fetch" } },
+        { label: "Push 2 commits", icon: "arrow-up", tone: "warning", group: "Git", call: { path: "/push" } },
+        { label: "Refresh from disk", icon: "sync", main: true, group: "Git", call: { path: "/refresh" } },
+        { label: "Run checks", icon: "check", group: "Ship", call: { path: "/checks" } },
+      ],
+      blockContext(args),
+    )}`,
+  play: async ({ canvas, userEvent, args }) => {
+    const groups = canvas.getAllByRole("group").map((g) => g.getAttribute("aria-label"));
+    await expect(groups).toEqual(["Run", "Git", "Ship"]);
+    const git = canvas.getByRole("group", { name: "Git" });
+    await expect([...git.querySelectorAll("ui-button")].map((b) => [b.textContent?.trim(), b.color])).toEqual([
+      ["Fetch", undefined],
+      ["Push 2 commits", "warning"],
+      ["Refresh from disk", "primary"],
+    ]);
+    await expect(host(canvas.getByRole("button", { name: "Start site preview" })).color).toBe("success");
+    await expect(host(canvas.getByRole("button", { name: "Stop desktop app" })).color).toBe("error");
+    await userEvent.click(canvas.getByRole("button", { name: "Stop desktop app" }));
+    await expect(args.run).toHaveBeenCalledTimes(1);
+  },
+});
