@@ -79,6 +79,14 @@ const labelOf = (config: MachineConfig, state: string, l: Locale) => {
   return label === undefined ? state : localize(label, l);
 };
 
+export interface Move {
+  machine: string;
+  from: string;
+  to: string;
+}
+
+export const moves = new Set<(move: Move) => void>();
+
 export function moveHook<C extends MachineConfig>(
   flow: Flow<C, MoveContext>,
   field: string,
@@ -90,7 +98,10 @@ export function moveHook<C extends MachineConfig>(
     const to = field in data ? scalar(data[field]) : from;
     if (!from || from === to) return data;
     const context: MoveContext = { doc: { ...previous, ...data }, previous, req };
-    if (flow.can(from, to, context)) return data;
+    if (flow.can(from, to, context)) {
+      for (const seen of moves) seen({ machine: flow.config.id, from, to });
+      return data;
+    }
     const l: Locale = req.locale === "ar" ? "ar" : "en";
     const name = (s: string) => `"${labelOf(flow.config, s, l)}"`;
     const guards = Object.values(flow.config.states[from]?.on ?? {})

@@ -27,4 +27,4 @@ export function designSystem(options: { scan?: string[] } = {}) {
   ];
 }
 
-export { i18n, i18nCompileOptions, LANGUAGE_KEY, localeText, STATIC_LOCALE } from "./i18n.ts";
+export { GENERATED, i18n, i18nCompileOptions, LANGUAGE_KEY, localeText, STATIC_LOCALE } from "./i18n.ts";
