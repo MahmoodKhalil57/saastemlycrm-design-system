@@ -1,3 +1,4 @@
+import { helper } from "../contracts/data.ts";
 import type { Action, Tag, ViewBlock, ViewBlocks, ViewHeader } from "./schema.ts";
 import type {
   EachSpec,
@@ -82,34 +83,38 @@ function one(type: string, d: Slots & Record<string, unknown>): ViewBlock[] {
 }
 
 export function kind<K extends keyof ViewBlocks>(type: K) {
-  const make = <T = void>({ data, format, ...w }: KindWidget<T, KindData<K>>): Widget<T> =>
-    ({
-      ...w,
-      source: data,
-      head: (d: T, scope: WidgetScope) => format(d, scope)?.head ?? {},
-      render: (d: T, scope: WidgetScope) => {
-        const got = format(d, scope);
-        return got ? one(type, got as Slots & Record<string, unknown>) : null;
-      },
-    }) as Widget<T>;
-  return Object.assign(make, {
-    each: <T, I>({ data, tiles, items, key, title, subhead, format, ...w }: KindEach<T, I, KindData<K>>): Widget<T> =>
+  const make = helper(
+    <T = void>({ data, format, ...w }: KindWidget<T, KindData<K>>): Widget<T> =>
       ({
         ...w,
         source: data,
-        each: {
-          tiles,
-          items,
-          key,
-          title,
-          subhead,
-          head: (item: I, d: T, scope: WidgetScope) => format(item, d, scope)?.head ?? {},
-          render: (item: I, d: T, scope: WidgetScope) => {
-            const got = format(item, d, scope);
-            return got ? one(type, got as Slots & Record<string, unknown>) : null;
-          },
+        head: (d: T, scope: WidgetScope) => format(d, scope)?.head ?? {},
+        render: (d: T, scope: WidgetScope) => {
+          const got = format(d, scope);
+          return got ? one(type, got as Slots & Record<string, unknown>) : null;
         },
       }) as Widget<T>,
+  );
+  return Object.assign(make, {
+    each: helper(
+      <T, I>({ data, tiles, items, key, title, subhead, format, ...w }: KindEach<T, I, KindData<K>>): Widget<T> =>
+        ({
+          ...w,
+          source: data,
+          each: {
+            tiles,
+            items,
+            key,
+            title,
+            subhead,
+            head: (item: I, d: T, scope: WidgetScope) => format(item, d, scope)?.head ?? {},
+            render: (item: I, d: T, scope: WidgetScope) => {
+              const got = format(item, d, scope);
+              return got ? one(type, got as Slots & Record<string, unknown>) : null;
+            },
+          },
+        }) as Widget<T>,
+    ),
   });
 }
 
@@ -153,28 +158,32 @@ export const custom = kind("custom");
 
 export type AssistsData = { items: Omit<ViewBlocks["custom"], "type">[] } & Slots;
 
-export const assists = <T = void>({ data, format, ...w }: KindWidget<T, AssistsData>): Widget<T> =>
-  ({
-    ...w,
-    source: data,
-    head: (d: T, scope: WidgetScope) => format(d, scope)?.head ?? {},
-    render: (d: T, scope: WidgetScope) => {
-      const got = format(d, scope);
-      if (!got?.items.length) return null;
-      const { items, ...slots } = got;
-      return draw(
-        items.map((a): ViewBlock => ({ type: "custom", ...a })),
-        slots,
-      );
-    },
-  }) as Widget<T>;
+export const assists = helper(
+  <T = void>({ data, format, ...w }: KindWidget<T, AssistsData>): Widget<T> =>
+    ({
+      ...w,
+      source: data,
+      head: (d: T, scope: WidgetScope) => format(d, scope)?.head ?? {},
+      render: (d: T, scope: WidgetScope) => {
+        const got = format(d, scope);
+        if (!got?.items.length) return null;
+        const { items, ...slots } = got;
+        return draw(
+          items.map((a): ViewBlock => ({ type: "custom", ...a })),
+          slots,
+        );
+      },
+    }) as Widget<T>,
+);
 
-export const header = <T = void>({
-  data,
-  format,
-  rows,
-}: {
-  data?: Query<T>;
-  format(data: T, scope: WidgetScope): ViewHeader;
-  rows?: number;
-}): WidgetHeader => ({ source: data, render: (d, scope) => format(d as T, scope), rows });
+export const header = helper(
+  <T = void>({
+    data,
+    format,
+    rows,
+  }: {
+    data?: Query<T>;
+    format(data: T, scope: WidgetScope): ViewHeader;
+    rows?: number;
+  }): WidgetHeader => ({ source: data, render: (d, scope) => format(d as T, scope), rows }),
+);

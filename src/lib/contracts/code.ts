@@ -8,7 +8,13 @@ export type Registry<M extends Modules> = UnionToIntersection<
   {
     [P in keyof M & string]: {
       [E in keyof M[P] & string as M[P][E] extends Fn ? `${P}.${E}` : never]: M[P][E];
-    };
+    } & UnionToIntersection<
+      {
+        [E in keyof M[P] & string]: M[P][E] extends Fn
+          ? { [K in keyof M[P][E] & string as M[P][E][K] extends Fn ? `${P}.${E}.${K}` : never]: M[P][E][K] }
+          : never;
+      }[keyof M[P] & string]
+    >;
   }[keyof M & string]
 >;
 
@@ -49,7 +55,12 @@ export type At<T, P extends readonly unknown[]> = P extends readonly [infer K, .
 export function registry<M extends Modules>(modules: M): Registry<M> {
   const out: Record<string, unknown> = {};
   for (const [prefix, mod] of Object.entries(modules))
-    for (const [name, value] of Object.entries(mod)) if (typeof value === "function") out[`${prefix}.${name}`] = value;
+    for (const [name, value] of Object.entries(mod))
+      if (typeof value === "function") {
+        out[`${prefix}.${name}`] = value;
+        for (const [inner, fn] of Object.entries(value))
+          if (typeof fn === "function") out[`${prefix}.${name}.${inner}`] = fn;
+      }
   return out as Registry<M>;
 }
 

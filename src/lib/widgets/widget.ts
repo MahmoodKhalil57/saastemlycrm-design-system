@@ -1,3 +1,4 @@
+import { helper } from "../contracts/data.ts";
 import type { TileSize } from "../base/board.ts";
 import type { Query } from "./kinds.ts";
 import type { Action, Stat, Tag, Tone, ViewBlock, ViewHeader } from "./schema.ts";
@@ -304,7 +305,7 @@ export type FiguresSpec<T, L extends string = string> = Omit<
   format(data: T, scope: WidgetScope): Figure<L>[];
 };
 
-export function figures<T, L extends string = string>({
+export const figures = helper(function figures<T, L extends string = string>({
   format: of,
   data,
   labels,
@@ -333,7 +334,7 @@ export function figures<T, L extends string = string>({
       render: (f: Stat) => ({ type: "stats", size, items: [f] }),
     },
   } as Widget<T>;
-}
+});
 
 export type WidgetHeader =
   | ViewHeader
@@ -346,7 +347,7 @@ export interface WidgetPage {
   widgets: Widget[];
 }
 
-export const widgets = (page: WidgetPage) => ({ path: "app-widgets", clientProps: { page } });
+export const widgets = helper((page: WidgetPage) => ({ path: "app-widgets", clientProps: { page } }));
 
 export interface PageView {
   Component: ReturnType<typeof widgets>;

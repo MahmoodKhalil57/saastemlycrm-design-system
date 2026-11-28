@@ -1,3 +1,4 @@
+import { helper } from "../contracts/data.ts";
 import type { Access, CollectionConfig, GlobalConfig } from "payload";
 import { tones, type OptionTone } from "../contracts/config.ts";
 import { anyone, loggedIn, words } from "./helpers.ts";
@@ -22,7 +23,7 @@ export const DEFAULT_KINDS: NotificationKind[] = [
   { value: "Update", label: { en: "Update", ar: "تحديث" } },
 ];
 
-export function shell({
+export const shell = helper(function shell({
   manage = loggedIn,
   people = { en: "Team", ar: "الفريق" },
   settings = { en: "Configuration", ar: "الإعدادات" },
@@ -530,4 +531,4 @@ export function shell({
   };
 
   return { collections: [Notifications, Bookmarks, GuideTopics, Tours], globals: [Branding] };
-}
+});

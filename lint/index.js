@@ -473,7 +473,7 @@ const sentenceCaseTitles = defineRule({
   },
 });
 
-const TEXT_KEYS = new Set([
+export const TEXT_KEYS = new Set([
   "label",
   "singular",
   "plural",
@@ -490,7 +490,7 @@ const TEXT_KEYS = new Set([
   "enforced",
   "titleSuffix",
 ]);
-const WORD_LISTS = new Set(["synonyms", "statusWords"]);
+export const WORD_LISTS = new Set(["synonyms", "statusWords"]);
 const CONFIG_DIRS = ["payloadcms-config-backend", "payloadcms-config-frontend", "business-sm"];
 const ARABIC = /\p{Script=Arabic}/u;
 const LETTERS = /\p{L}/u;

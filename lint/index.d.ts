@@ -12,3 +12,5 @@ export declare function isTitleCase(text: string, properNouns?: string[]): boole
 export declare function isClassString(value: string): boolean;
 
 export declare function fluidProblems(value: string): string[];
+export declare const TEXT_KEYS: Set<string>;
+export declare const WORD_LISTS: Set<string>;
