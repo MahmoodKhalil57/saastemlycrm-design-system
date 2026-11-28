@@ -732,12 +732,14 @@ export class DashboardEditView extends LightElement {
 
     if (this.tile) {
       const home = !!(this.spec as { home?: boolean } | undefined)?.home && this._shows("header");
+      const quick = home ? this._recordActions() : nothing;
       const top =
         home || !canSave
           ? html`<ui-flex justify=${home ? "between" : "end"} align="center" gap="2" wrap>
-              ${home ? html`<ui-breadcrumbs .items=${crumbs}></ui-breadcrumbs>` : nothing}
-              ${canSave ? nothing : html`<ui-tag variant="outline">${m.edit_view_read_only()}</ui-tag>`}
-            </ui-flex>`
+                ${home ? html`<ui-breadcrumbs .items=${crumbs}></ui-breadcrumbs>` : nothing}
+                ${canSave ? nothing : html`<ui-tag variant="outline">${m.edit_view_read_only()}</ui-tag>`}
+              </ui-flex>
+              ${quick}`
           : nothing;
       const actions =
         canSave || canDelete

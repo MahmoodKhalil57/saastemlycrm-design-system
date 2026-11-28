@@ -319,3 +319,23 @@ export const RecordActions = meta.story({
     await waitFor(() => expect(canvas.getByRole("button", { name: "Mark as won" })).toBeVisible());
   },
 });
+
+export const RecordActionsOnRecordPage = meta.story({
+  name: "Record actions on a record page",
+  decorators: [withDashboard(() => testDashboard({ config: withActions, seedUsers, data: data() }))],
+  render: (a: Args) =>
+    html`<dashboard-edit-view
+      tile
+      .spec=${{ home: true }}
+      .slug=${a.slug}
+      .docId=${a.docId}
+      .access=${a.access}
+      .user=${maya}
+      .ctx=${{ run: () => Promise.resolve() } as never}
+      .scope=${{ user: maya, params: {} } as never}
+    ></dashboard-edit-view>`,
+  play: async ({ canvas, canvasElement }) => {
+    await loaded(canvasElement);
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Mark as won" })).toBeVisible());
+  },
+});
