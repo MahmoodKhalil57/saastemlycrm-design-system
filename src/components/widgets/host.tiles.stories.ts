@@ -334,12 +334,14 @@ export const HomeTileNamesThePage = meta.story({
 });
 
 export const HomeFormGrows = meta.story({
-  name: "A page's own record form grows to fit",
+  name: "A page's own record form or list grows to fit",
   render: () =>
     boardOf(
       pageOf(
         { document: { collection: "customers", id: "c1", home: true, hide: ["around"] }, size: "full" },
         { document: { collection: "tasks", id: "create", hide: ["around"] }, size: "full" },
+        { collection: { collection: "invoices", home: true, hide: ["around"] }, size: "full" },
+        { collection: { collection: "tasks", hide: ["around"] }, size: "full" },
       ),
       { access },
     ),
@@ -347,6 +349,8 @@ export const HomeFormGrows = meta.story({
     const { host } = await bench.ready(canvasElement);
     await expect(tileOf(host, "0").querySelector("[data-fit]")).not.toBeNull();
     await expect(tileOf(host, "1").querySelector("[data-fit]")).toBeNull();
+    await expect(tileOf(host, "2").querySelector("[data-fit]")).not.toBeNull();
+    await expect(tileOf(host, "3").querySelector("[data-fit]")).toBeNull();
   },
 });
 

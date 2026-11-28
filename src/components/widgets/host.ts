@@ -496,7 +496,7 @@ export class AppWidgets extends LightElement {
       const page = w.collection || w.document || w.global;
       if (w.header) this.#fixed.add(key);
       else this.#fixed.delete(key);
-      if (w.document?.home || w.global?.home) this.#grows.add(key);
+      if (w.collection?.home || w.document?.home || w.global?.home) this.#grows.add(key);
       else this.#grows.delete(key);
       this.#labels.set(
         key,
