@@ -473,6 +473,79 @@ const sentenceCaseTitles = defineRule({
   },
 });
 
+const TEXT_KEYS = new Set([
+  "label",
+  "singular",
+  "plural",
+  "description",
+  "placeholder",
+  "hint",
+  "title",
+  "heading",
+  "subtitle",
+  "subhead",
+  "eyebrow",
+  "note",
+  "help",
+  "enforced",
+  "titleSuffix",
+]);
+const WORD_LISTS = new Set(["synonyms", "statusWords"]);
+const CONFIG_DIRS = ["payloadcms-config-backend", "payloadcms-config-frontend", "state-machines"];
+const ARABIC = /\p{Script=Arabic}/u;
+const LETTERS = /\p{L}/u;
+
+const textOf = (/** @type {any} */ node) =>
+  node?.type === "Literal" && typeof node.value === "string"
+    ? node.value
+    : node?.type === "TemplateLiteral"
+      ? node.quasis.map((/** @type {any} */ q) => q.value.cooked).join("")
+      : undefined;
+
+const noTextInConfig = defineRule({
+  meta: {
+    type: "problem",
+    docs: { description: "Config names its text; the words live in messages/." },
+    messages: {
+      arabic: 'Move "{{text}}" to messages/: config holds no text in any language.',
+      text: 'Move "{{text}}" to messages/ and use t() or m.*: {{key}} is text people read.',
+    },
+    schema: [],
+  },
+  create(context) {
+    if (!CONFIG_DIRS.some((d) => inDir(context, d))) return {};
+    const check = (/** @type {any} */ node) => {
+      const text = textOf(node);
+      if (text === undefined) return;
+      if (ARABIC.test(text)) context.report({ node, messageId: "arabic", data: { text: text.slice(0, 40) } });
+    };
+    return {
+      Literal: check,
+      TemplateLiteral: check,
+      Property(/** @type {any} */ node) {
+        const key = keyName(node);
+        if (!key) return;
+        const values = WORD_LISTS.has(key)
+          ? [
+              node.value,
+              ...(node.value?.elements ?? []),
+              ...(node.value?.properties ?? []).map((/** @type {any} */ p) => p.value),
+            ].flatMap((/** @type {any} */ v) => (v?.type === "ArrayExpression" ? v.elements : [v]))
+          : TEXT_KEYS.has(key)
+            ? [node.value]
+            : [];
+        for (const v of values) {
+          const text = textOf(v);
+          const reference =
+            !WORD_LISTS.has(key) && text !== undefined && (text.startsWith("$") || /^[a-z][\w.]*$/.test(text));
+          if (text !== undefined && !reference && LETTERS.test(text) && !ARABIC.test(text))
+            context.report({ node: v, messageId: "text", data: { text: text.slice(0, 40), key } });
+        }
+      },
+    };
+  },
+});
+
 const maxBlocks = defineRule({
   meta: {
     type: "suggestion",
@@ -637,6 +710,7 @@ const plugin = definePlugin({
     "prefer-entries": preferEntries,
     "no-local-block-helpers": noLocalBlockHelpers,
     "widgets-are-pure": widgetsArePure,
+    "no-text-in-config": noTextInConfig,
     "endpoints-return-data": endpointsReturnData,
     "sentence-case-titles": sentenceCaseTitles,
     "max-blocks": maxBlocks,
@@ -653,6 +727,7 @@ export const recommended = {
   "saastemly/prefer-entries": "error",
   "saastemly/no-local-block-helpers": "error",
   "saastemly/widgets-are-pure": "error",
+  "saastemly/no-text-in-config": "error",
   "saastemly/endpoints-return-data": "error",
   "saastemly/sentence-case-titles": "warn",
   "saastemly/max-blocks": "warn",
