@@ -11,6 +11,7 @@ function blockSize(b: ViewBlock): TileSize {
   switch (b.type) {
     case "table":
     case "gantt":
+    case "machine":
     case "document":
     case "form":
     case "settings":

@@ -1,5 +1,6 @@
 {
   "alert_dismiss": "إغلاق",
+  "avatar_more": "{count} آخرون",
   "badge_status": "الحالة",
   "breadcrumbs_label": "مسار التنقل",
   "bullet_band": "{quality}: {low}–{high} · {reading}",
@@ -148,6 +149,11 @@
   "stat_delta_down": "انخفاض",
   "stat_delta_flat": "دون تغيير",
   "stat_delta_up": "ارتفاع",
+  "state_diagram_current": "الحالة الحالية: {state}",
+  "state_diagram_guarded": "{move}، عندما {guard}",
+  "state_diagram_here": "الحالية",
+  "state_diagram_move": "{from} ← {to}: {event}",
+  "state_diagram_when": "عندما {guard}",
   "stepper_less": "تقليل",
   "stepper_less_of": "تقليل {label}",
   "stepper_more": "زيادة",
@@ -183,6 +189,5 @@
   "waterfall_increase": "زيادة",
   "waterfall_total": "{label}: {run}",
   "waterfall_total_key": "الإجمالي",
-  "whatif_reset": "إعادة الضبط",
-  "avatar_more": "{count} آخرون"
+  "whatif_reset": "إعادة الضبط"
 }

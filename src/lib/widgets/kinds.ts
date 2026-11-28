@@ -136,6 +136,7 @@ export const whatif = kind("whatif");
 export const steps = kind("steps");
 export const timeline = kind("timeline");
 export const gantt = kind("gantt");
+export const machine = kind("machine");
 export const text = kind("text");
 export const message = kind("message");
 export const tiles = kind("tiles");

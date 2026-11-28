@@ -3,3 +3,4 @@ export * from "./select.ts";
 export * from "./util.ts";
 export * from "./helpers.ts";
 export * from "./shell.ts";
+export * from "./machines.ts";

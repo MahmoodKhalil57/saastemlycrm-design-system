@@ -4706,6 +4706,41 @@ export const stat_delta_up: ((inputs?: Stat_Delta_UpInputs, options?: { locale?:
 /**
 * | output |
 * | --- |
+* | "Current state: {state}" |
+*
+*/
+export const state_diagram_current: ((inputs: State_Diagram_CurrentInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<State_Diagram_CurrentInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{move}, when {guard}" |
+*
+*/
+export const state_diagram_guarded: ((inputs: State_Diagram_GuardedInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<State_Diagram_GuardedInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "current" |
+*
+*/
+export const state_diagram_here: ((inputs?: State_Diagram_HereInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<State_Diagram_HereInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "{from} → {to}: {event}" |
+*
+*/
+export const state_diagram_move: ((inputs: State_Diagram_MoveInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<State_Diagram_MoveInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
+* | "when {guard}" |
+*
+*/
+export const state_diagram_when: ((inputs: State_Diagram_WhenInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & __ParaglideMessageMetadata<State_Diagram_WhenInputs, { locale?: "en" | "ar" }, {}>;
+/**
+* | output |
+* | --- |
 * | "Less" |
 *
 */
@@ -5913,6 +5948,11 @@ export type Sources_UsedInputs = { count: NonNullable<unknown> };
 export type Stat_Delta_DownInputs = {};
 export type Stat_Delta_FlatInputs = {};
 export type Stat_Delta_UpInputs = {};
+export type State_Diagram_CurrentInputs = { state: NonNullable<unknown> };
+export type State_Diagram_GuardedInputs = { move: NonNullable<unknown>, guard: NonNullable<unknown> };
+export type State_Diagram_HereInputs = {};
+export type State_Diagram_MoveInputs = { from: NonNullable<unknown>, to: NonNullable<unknown>, event: NonNullable<unknown> };
+export type State_Diagram_WhenInputs = { guard: NonNullable<unknown> };
 export type Stepper_LessInputs = {};
 export type Stepper_Less_OfInputs = { label: NonNullable<unknown> };
 export type Stepper_MoreInputs = {};

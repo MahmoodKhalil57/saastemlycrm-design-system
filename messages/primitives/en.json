@@ -1,5 +1,6 @@
 {
   "alert_dismiss": "Dismiss",
+  "avatar_more": "{count} more",
   "badge_status": "Status",
   "breadcrumbs_label": "Breadcrumb",
   "bullet_band": "{quality}: {low}–{high} · {reading}",
@@ -148,6 +149,11 @@
   "stat_delta_down": "Down",
   "stat_delta_flat": "No change",
   "stat_delta_up": "Up",
+  "state_diagram_current": "Current state: {state}",
+  "state_diagram_guarded": "{move}, when {guard}",
+  "state_diagram_here": "current",
+  "state_diagram_move": "{from} → {to}: {event}",
+  "state_diagram_when": "when {guard}",
   "stepper_less": "Less",
   "stepper_less_of": "Less {label}",
   "stepper_more": "More",
@@ -183,6 +189,5 @@
   "waterfall_increase": "Increase",
   "waterfall_total": "{label}: {run}",
   "waterfall_total_key": "Total",
-  "whatif_reset": "Reset",
-  "avatar_more": "{count} more"
+  "whatif_reset": "Reset"
 }

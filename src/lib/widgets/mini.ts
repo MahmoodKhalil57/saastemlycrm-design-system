@@ -119,6 +119,8 @@ function mini(b: ViewBlock): ViewBlock[] {
       return rows(b.items.map((t) => line(t.heading ?? t.text ?? "", undefined, undefined, t.time)));
     case "gantt":
       return rows(b.rows.map((r) => line(r.label, r.tag)));
+    case "machine":
+      return rows(b.states.map((s) => line(s.label ?? s.id, s.id === b.current ? m.state_diagram_here() : undefined)));
     case "tiles":
       return rows(b.items.map((t) => line(t.heading, b.figure ? undefined : t.overline)));
     case "ring":

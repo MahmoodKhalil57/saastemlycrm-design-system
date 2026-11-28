@@ -124,6 +124,14 @@ export function blocksText(blocks: ViewBlock[], limits: TextLimits = {}): string
         for (const t of b.items.slice(0, rows)) item(joined(t.overline, t.heading, t.text));
         more(b.items.length);
         break;
+      case "machine": {
+        const name = (id: string) => b.states.find((s) => s.id === id)?.label ?? id;
+        if (b.current) item(`Now: ${name(b.current)}`);
+        for (const t of b.transitions.slice(0, rows))
+          item(`${name(t.from)} → ${name(t.to)}: ${t.label}${t.guard ? ` (when ${t.guard})` : ""}`);
+        more(b.transitions.length);
+        break;
+      }
       case "gantt":
         for (const r of b.rows.slice(0, rows))
           item(`${r.label}: ${joined(b.periods[r.from], b.periods[r.to])}${r.tag ? ` (${r.tag})` : ""}`);

@@ -670,6 +670,11 @@ import { getLocale, experimentalStaticLocale, isDevelopment } from "../runtime.j
 /** @typedef {{}} Stat_Delta_DownInputs */
 /** @typedef {{}} Stat_Delta_FlatInputs */
 /** @typedef {{}} Stat_Delta_UpInputs */
+/** @typedef {{ state: NonNullable<unknown> }} State_Diagram_CurrentInputs */
+/** @typedef {{ move: NonNullable<unknown>, guard: NonNullable<unknown> }} State_Diagram_GuardedInputs */
+/** @typedef {{}} State_Diagram_HereInputs */
+/** @typedef {{ from: NonNullable<unknown>, to: NonNullable<unknown>, event: NonNullable<unknown> }} State_Diagram_MoveInputs */
+/** @typedef {{ guard: NonNullable<unknown> }} State_Diagram_WhenInputs */
 /** @typedef {{}} Stepper_LessInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Stepper_Less_OfInputs */
 /** @typedef {{}} Stepper_MoreInputs */
@@ -8764,6 +8769,66 @@ export const stat_delta_up = /** @type {((inputs?: Stat_Delta_UpInputs, options?
 	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
 	if (locale === "ar") return __ar.stat_delta_up(inputs)
 	return __en.stat_delta_up(inputs)
+});
+/**
+
+* @param {State_Diagram_CurrentInputs} inputs
+* @param {{ locale?: "en" | "ar" }} options
+* @returns {LocalizedString}
+*/
+export const state_diagram_current = /** @type {((inputs: State_Diagram_CurrentInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<State_Diagram_CurrentInputs, { locale?: "en" | "ar" }, {}>} */ ((inputs, options = {}) => {
+	const locale = /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ ?? options.locale ?? getLocale()
+	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
+	if (locale === "ar") return __ar.state_diagram_current(inputs)
+	return __en.state_diagram_current(inputs)
+});
+/**
+
+* @param {State_Diagram_GuardedInputs} inputs
+* @param {{ locale?: "en" | "ar" }} options
+* @returns {LocalizedString}
+*/
+export const state_diagram_guarded = /** @type {((inputs: State_Diagram_GuardedInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<State_Diagram_GuardedInputs, { locale?: "en" | "ar" }, {}>} */ ((inputs, options = {}) => {
+	const locale = /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ ?? options.locale ?? getLocale()
+	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
+	if (locale === "ar") return __ar.state_diagram_guarded(inputs)
+	return __en.state_diagram_guarded(inputs)
+});
+/**
+
+* @param {State_Diagram_HereInputs} inputs
+* @param {{ locale?: "en" | "ar" }} options
+* @returns {LocalizedString}
+*/
+export const state_diagram_here = /** @type {((inputs?: State_Diagram_HereInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<State_Diagram_HereInputs, { locale?: "en" | "ar" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ ?? options.locale ?? getLocale()
+	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
+	if (locale === "ar") return __ar.state_diagram_here(inputs)
+	return __en.state_diagram_here(inputs)
+});
+/**
+
+* @param {State_Diagram_MoveInputs} inputs
+* @param {{ locale?: "en" | "ar" }} options
+* @returns {LocalizedString}
+*/
+export const state_diagram_move = /** @type {((inputs: State_Diagram_MoveInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<State_Diagram_MoveInputs, { locale?: "en" | "ar" }, {}>} */ ((inputs, options = {}) => {
+	const locale = /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ ?? options.locale ?? getLocale()
+	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
+	if (locale === "ar") return __ar.state_diagram_move(inputs)
+	return __en.state_diagram_move(inputs)
+});
+/**
+
+* @param {State_Diagram_WhenInputs} inputs
+* @param {{ locale?: "en" | "ar" }} options
+* @returns {LocalizedString}
+*/
+export const state_diagram_when = /** @type {((inputs: State_Diagram_WhenInputs, options?: { locale?: "en" | "ar" }) => LocalizedString) & import('../runtime.js').MessageMetadata<State_Diagram_WhenInputs, { locale?: "en" | "ar" }, {}>} */ ((inputs, options = {}) => {
+	const locale = /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ ?? options.locale ?? getLocale()
+	if (isDevelopment && /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__ !== undefined && options.locale !== undefined && options.locale !== /** @type {any} */ (globalThis).__PARAGLIDE_STATIC_LOCALE__) console.warn("Paraglide: options.locale cannot override a locale-specialized client bundle; use a full document navigation to switch locales.")
+	if (locale === "ar") return __ar.state_diagram_when(inputs)
+	return __en.state_diagram_when(inputs)
 });
 /**
 

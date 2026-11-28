@@ -1,5 +1,6 @@
 import type { DocumentSpec } from "../base/document-spec.ts";
 import type { IconName } from "../base/icon-names.ts";
+import type { DiagramState, DiagramTransition } from "../base/state-diagram.ts";
 import { intl, m } from "../i18n/index.ts";
 
 export type Tone = "neutral" | "primary" | "info" | "success" | "warning" | "error";
@@ -452,6 +453,13 @@ export interface ViewBlocks {
     fields: PromptField[];
     value: Record<string, unknown>;
     save: { method?: "POST" | "PATCH"; path: string };
+  };
+  machine: {
+    type: "machine";
+    label: string;
+    states: DiagramState[];
+    transitions: DiagramTransition[];
+    current?: string;
   };
   gantt: {
     type: "gantt";

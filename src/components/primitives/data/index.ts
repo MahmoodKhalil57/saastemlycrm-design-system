@@ -25,3 +25,4 @@ export * from "./countdown.ts";
 export * from "./month.ts";
 export * from "./whatif.ts";
 export * from "./record.ts";
+export * from "./state-diagram.ts";

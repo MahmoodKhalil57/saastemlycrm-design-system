@@ -668,6 +668,11 @@
 /** @typedef {{}} Stat_Delta_DownInputs */
 /** @typedef {{}} Stat_Delta_FlatInputs */
 /** @typedef {{}} Stat_Delta_UpInputs */
+/** @typedef {{ state: NonNullable<unknown> }} State_Diagram_CurrentInputs */
+/** @typedef {{ move: NonNullable<unknown>, guard: NonNullable<unknown> }} State_Diagram_GuardedInputs */
+/** @typedef {{}} State_Diagram_HereInputs */
+/** @typedef {{ from: NonNullable<unknown>, to: NonNullable<unknown>, event: NonNullable<unknown> }} State_Diagram_MoveInputs */
+/** @typedef {{ guard: NonNullable<unknown> }} State_Diagram_WhenInputs */
 /** @typedef {{}} Stepper_LessInputs */
 /** @typedef {{ label: NonNullable<unknown> }} Stepper_Less_OfInputs */
 /** @typedef {{}} Stepper_MoreInputs */
@@ -3660,6 +3665,26 @@ export const stat_delta_flat = /** @type {(inputs: Stat_Delta_FlatInputs) => Loc
 
 export const stat_delta_up = /** @type {(inputs: Stat_Delta_UpInputs) => LocalizedString} */ () => {
 	return /** @type {LocalizedString} */ (`ارتفاع`)
+};
+
+export const state_diagram_current = /** @type {(inputs: State_Diagram_CurrentInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`الحالة الحالية: ${i?.state}`)
+};
+
+export const state_diagram_guarded = /** @type {(inputs: State_Diagram_GuardedInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.move}، عندما ${i?.guard}`)
+};
+
+export const state_diagram_here = /** @type {(inputs: State_Diagram_HereInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`الحالية`)
+};
+
+export const state_diagram_move = /** @type {(inputs: State_Diagram_MoveInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`${i?.from} ← ${i?.to}: ${i?.event}`)
+};
+
+export const state_diagram_when = /** @type {(inputs: State_Diagram_WhenInputs) => LocalizedString} */ (i) => {
+	return /** @type {LocalizedString} */ (`عندما ${i?.guard}`)
 };
 
 export const stepper_less = /** @type {(inputs: Stepper_LessInputs) => LocalizedString} */ () => {
