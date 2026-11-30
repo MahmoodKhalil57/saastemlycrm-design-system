@@ -171,6 +171,15 @@ export const appShellLip = rcva("pointer-events-none absolute inset-0 z-10 round
 
 export const appShellGlint = rcva("pointer-events-none absolute top-0 start-0 w-screen h-dvh frame-glint");
 
+export const appShellLens = rcva(
+  "pointer-events-none absolute inset-0 z-10 rounded-(--main-radius) overflow-clip frame-lens",
+  {
+    variants: { compact: { true: "rounded-s-lg rounded-e-none" } },
+  },
+);
+
+const lensEdges = ["start", "end", "top", "bottom"] as const;
+
 export const appShellDragHandle = rcva(
   "absolute inset-y-0 z-20 w-4 shrink-0 cursor-col-resize touch-none rounded-full touch-target",
   {
@@ -894,8 +903,13 @@ export class UiFrameMain extends LightElement {
         <main class=${appShellMain({ compact: this.compact })}>
           <div class=${appShellPage()}>${this.slotted()}</div>
         </main>
+        <div class=${appShellLens({ compact: this.compact })} aria-hidden="true" data-frame-lens>
+          ${lensEdges.map(
+            (edge) => html`<div class="frame-lens-band" data-edge=${edge}><div class="frame-lens-slab"></div></div>`,
+          )}
+        </div>
         <div class=${appShellLip({ compact: this.compact })} aria-hidden="true" data-frame-lip>
-          <div class=${appShellGlint()}></div>
+          <div class=${appShellGlint()} data-frame-glint></div>
         </div>
       </div>
       ${this.hasSlotted("footer") ? html`<footer class=${appShellPageFooter()} data-frame-region>${this.slotted("footer")}</footer>` : nothing}

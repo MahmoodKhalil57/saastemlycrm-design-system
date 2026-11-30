@@ -536,15 +536,77 @@
     0 18px 40px -10px color-mix(in oklab, var(--color-scrim) 55%, transparent);
 
   overflow: clip;
-  :root[data-glass="refract"] & {
-    backdrop-filter: url(#frame-slab-lens);
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    backdrop-filter: none !important;
-  }
   @media (prefers-contrast: more) {
     box-shadow: inset 0 0 0 1px var(--color-outline);
-    backdrop-filter: none !important;
+  }
+}
+
+@utility frame-lens {
+  --lens-band: 24px;
+  --lens-slab: calc(var(--lens-band) + 32px);
+  display: none;
+  :root[data-glass="refract"] & {
+    display: block;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    display: none !important;
+  }
+  @media (prefers-contrast: more) {
+    display: none !important;
+  }
+}
+
+@utility frame-lens-band {
+  position: absolute;
+  overflow: clip;
+  &[data-edge="start"],
+  &[data-edge="end"] {
+    inset-block: 0;
+    inline-size: var(--lens-band);
+  }
+  &[data-edge="start"] {
+    inset-inline-start: 0;
+  }
+  &[data-edge="end"] {
+    inset-inline-end: 0;
+  }
+  &[data-edge="top"],
+  &[data-edge="bottom"] {
+    inset-inline: var(--lens-band);
+    block-size: var(--lens-band);
+  }
+  &[data-edge="top"] {
+    inset-block-start: 0;
+  }
+  &[data-edge="bottom"] {
+    inset-block-end: 0;
+  }
+}
+
+@utility frame-lens-slab {
+  position: absolute;
+  backdrop-filter: url(#frame-slab-lens);
+  [data-edge="start"] > &,
+  [data-edge="end"] > & {
+    inset-block: 0;
+    inline-size: var(--lens-slab);
+  }
+  [data-edge="start"] > & {
+    inset-inline-start: 0;
+  }
+  [data-edge="end"] > & {
+    inset-inline-end: 0;
+  }
+  [data-edge="top"] > &,
+  [data-edge="bottom"] > & {
+    inset-inline: calc(-1 * var(--lens-band));
+    block-size: var(--lens-slab);
+  }
+  [data-edge="top"] > & {
+    inset-block-start: 0;
+  }
+  [data-edge="bottom"] > & {
+    inset-block-end: 0;
   }
 }
 
@@ -552,7 +614,8 @@
   display: none;
   :root[data-glass="refract"] & {
     display: block;
-    filter: url(#frame-slab-glint);
+    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'><filter id='g' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feFlood flood-color='%23fff' result='slab'/><feGaussianBlur in='slab' stdDeviation='10' result='soft'/><feSpecularLighting in='soft' surfaceScale='4' specularConstant='0.9' specularExponent='22' lighting-color='%23fff' result='shine'><fePointLight x='180' y='-140' z='380'/></feSpecularLighting><feTurbulence type='fractalNoise' baseFrequency='0.003 0.012' numOctaves='2' seed='11' result='ripple'/><feColorMatrix in='ripple' type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.8 0 0 0 -0.45' result='patches'/><feComposite in='shine' in2='patches' operator='in'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+    background-size: 100% 100%;
     mix-blend-mode: plus-lighter;
     opacity: 0.45;
     will-change: transform;

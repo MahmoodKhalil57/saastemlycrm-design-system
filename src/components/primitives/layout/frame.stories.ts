@@ -692,6 +692,61 @@ export const LiveBackground = meta.story({
   },
 });
 
+export const RefractedGlass = meta.story({
+  name: "Refracted glass",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Where the browser refracts glass, the lens runs only in four bands along the card's edges, and the glint is a fixed image inside the lip.",
+      },
+    },
+    canvas: "column",
+  },
+  beforeEach: () => {
+    const root = document.documentElement;
+    const before = root.dataset.glass;
+    root.dataset.glass = "refract";
+    return () => {
+      if (before === undefined) delete root.dataset.glass;
+      else root.dataset.glass = before;
+    };
+  },
+  render: () => html`
+    <ui-box width="full" height="96">
+      <ui-frame embedded>
+        <ui-frame-header brand="Workspace"></ui-frame-header>
+        <ui-frame-main start-label="Navigation" end-label="Activity">${page()}</ui-frame-main>
+      </ui-frame>
+    </ui-box>
+  `,
+  play: async ({ canvasElement }) => {
+    const lens = canvasElement.querySelector<HTMLElement>("[data-frame-lens]")!;
+    const lip = canvasElement.querySelector<HTMLElement>("[data-frame-lip]")!;
+    const glint = canvasElement.querySelector<HTMLElement>("[data-frame-glint]")!;
+    await expect(getComputedStyle(lens).display).toBe("block");
+    await expect(getComputedStyle(lip).backdropFilter).toBe("none");
+    const card = lens.getBoundingClientRect();
+    const bands = [...lens.children] as HTMLElement[];
+    await expect(bands).toHaveLength(4);
+    const area = bands.reduce((sum, band) => {
+      const box = band.getBoundingClientRect();
+      return sum + box.width * box.height;
+    }, 0);
+    const edge = 24;
+    await expect(area).toBeCloseTo(2 * edge * card.height + 2 * edge * (card.width - 2 * edge), 0);
+    for (const band of bands) {
+      const slab = band.firstElementChild as HTMLElement;
+      await expect(getComputedStyle(slab).backdropFilter).toContain("frame-slab-lens");
+    }
+    const style = getComputedStyle(glint);
+    await expect(style.filter).toBe("none");
+    await expect(style.backgroundImage).toContain("feSpecularLighting");
+    await expect(style.mixBlendMode).toBe("plus-lighter");
+    await expect(glint.parentElement).toBe(lip);
+  },
+});
+
 export const WithoutABrand = meta.story({
   name: "Without a brand",
   args: { brand: "" },
