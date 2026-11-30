@@ -18,6 +18,7 @@ import {
   titles,
   unmount,
   urlWith,
+  user,
 } from "../../../.storybook/fixtures/list-view.ts";
 import { frames } from "../../lib/dashboard/tiling.ts";
 import "./list-view.ts";
@@ -152,7 +153,12 @@ export const CachedPage = meta.story({
     let release!: () => void;
     dashboard.data.find = (...args) => new Promise((r) => (release = () => r(find(...args))));
     const second = await mountList(
-      html`<dashboard-list-view .slug=${"tasks"} .stateKey=${"k"} .access=${fullAccess}></dashboard-list-view>`,
+      html`<dashboard-list-view
+        .slug=${"tasks"}
+        .stateKey=${"k"}
+        .access=${fullAccess}
+        .user=${user}
+      ></dashboard-list-view>`,
       dashboard,
     );
     const view = second.host.querySelector("dashboard-list-view")!;

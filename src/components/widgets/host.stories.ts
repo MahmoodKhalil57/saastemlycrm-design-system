@@ -38,6 +38,7 @@ const notes = pageOf(
   note("Staff", "Jordan is off on Friday."),
 );
 const kinds = WIDGET_KINDS.map((d) => d.name);
+const listPage: WidgetPage = { widgets: [WIDGET_KINDS.find((d) => d.name === "list")!.widget] };
 
 const meta = preview.type<{ args: { kinds: string[]; header: boolean; fit: boolean; board: string } }>().meta({
   title: "Widgets/Widgets",
@@ -89,6 +90,38 @@ export const ExpandIn = meta.story({
     await Promise.all(played.map((a) => a.finished));
     for (const t of tiles())
       await expect(getComputedStyle(t.querySelector(":scope > [data-tile-root]")!).opacity).toBe("1");
+  },
+});
+
+export const ReturnVisit = meta.story({
+  name: "A return visit draws from the cache",
+  parameters: {
+    docs: {
+      description: {
+        story: "The first visit shows skeletons until the data arrives. A later visit draws the last data at once.",
+      },
+    },
+  },
+  render: () => html`<div data-visit>${page(listPage)}</div>`,
+  play: async ({ canvas, canvasElement }) => {
+    const tiles = () => [...canvasElement.querySelectorAll<HTMLElement>("app-widget > ui-tile")];
+    await waitFor(async () => expect(await canvas.findByText("Tasks due soon")).toBeVisible());
+    await waitFor(() => expect(tiles().length).toBeGreaterThan(0));
+    await waitFor(() => expect(tiles().some((t) => t.hasAttribute("loading"))).toBe(false));
+    const shown = tiles().map((t) => t.textContent);
+    const box = canvasElement.querySelector("[data-visit]")!;
+    const first = box.querySelector("app-widgets")!;
+    let skeletons = 0;
+    const watch = new MutationObserver(() => {
+      skeletons += tiles().filter((t) => t.hasAttribute("loading")).length;
+    });
+    watch.observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ["loading"] });
+    const next = document.createElement("app-widgets");
+    Object.assign(next, { page: listPage, user, board: "story" });
+    first.replaceWith(next);
+    await waitFor(() => expect(tiles().map((t) => t.textContent)).toEqual(shown));
+    watch.disconnect();
+    await expect(skeletons).toBe(0);
   },
 });
 

@@ -412,6 +412,7 @@ export const LoadingLists = meta.story({
   render: listRender({ spec: { layout: "list" }, prepare: hanging }),
   play: async ({ canvasElement }) => {
     for (const layout of ["list", "compact"] as const) {
+      localStorage.clear();
       const dashboard = testDashboard({ config, data: seed() });
       hanging(dashboard);
       const view =

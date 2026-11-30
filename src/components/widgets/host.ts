@@ -50,6 +50,7 @@ import {
 import.meta.glob(["./blocks/*.ts", "!./blocks/*.test.ts", "!./blocks/*.stories.ts"], { eager: true });
 
 import { loadSource } from "../../lib/widgets/load.ts";
+import { readCacheOf, type ReadMeta } from "../../lib/dashboard/read-cache.ts";
 import { expandIn, tileRoot } from "../../lib/base/tile-motion.ts";
 
 const asBlocks = (b: ViewBlock | ViewBlock[] | null | undefined): ViewBlock[] =>
@@ -232,13 +233,18 @@ export class AppWidgets extends LightElement {
     return true;
   }
 
+  #unread?: () => void;
+
   connectedCallback() {
     super.connectedCallback();
     this.addEventListener("app-widgets-reload", this.#onReload);
+    this.#unread = readCacheOf(this.dashboard.data).subscribe(() => this.reload());
   }
   disconnectedCallback() {
     super.disconnectedCallback();
     this.removeEventListener("app-widgets-reload", this.#onReload);
+    this.#unread?.();
+    this.#unread = undefined;
     this.#unwatch?.();
     this.#unwatch = undefined;
   }
@@ -265,12 +271,35 @@ export class AppWidgets extends LightElement {
     };
   }
 
+  #readKey(s: Source): string {
+    return `${this.#project.base} ${String(this.user?.id ?? "")} ${JSON.stringify(s)}`;
+  }
+
+  #metaOf(s: Source): ReadMeta {
+    if ("all" in s)
+      return { kind: "all", parts: Object.fromEntries(Object.entries(s.all).map(([k, x]) => [k, this.#metaOf(x)])) };
+    if ("endpoint" in s || "count" in s) return { kind: "other" };
+    if ("find" in s) return { kind: "find", slug: s.find };
+    if ("global" in s) return { kind: "global", slug: s.global };
+    const doc = this.scope.doc;
+    return doc ? { kind: "doc", slug: doc.slug, id: String(doc.id) } : { kind: "other" };
+  }
+
+  peek(source: Source): { value: unknown } | undefined {
+    const cache = readCacheOf(this.dashboard.data);
+    const key = this.#readKey(fill(source, this.scope));
+    return cache.has(key) ? { value: cache.get(key) } : undefined;
+  }
+
   fetch(source: Source): Promise<unknown> {
     const s = fill(source, this.scope);
     const key = JSON.stringify(s);
     let p = this.#cache.get(key);
     if (!p) {
-      p = this.#load(s);
+      p = this.#load(s).then((value) => {
+        readCacheOf(this.dashboard.data).set(this.#readKey(s), value, this.#metaOf(s));
+        return value;
+      });
       this.#cache.set(key, p);
     }
     return p;
@@ -1135,6 +1164,12 @@ export class AppWidget extends LightElement {
   protected willUpdate() {
     if (this.version !== this.#loaded) {
       this.#loaded = this.version;
+      const source = sourceOf(this.widget);
+      const hit = source ? this.host.peek(source) : undefined;
+      if (hit && (this.data === null || JSON.stringify(hit.value) !== JSON.stringify(this.data))) {
+        this.data = hit.value;
+        this.state = "ready";
+      }
       void this.#load(this.version);
     }
   }
@@ -1149,6 +1184,7 @@ export class AppWidget extends LightElement {
     try {
       const data = await this.host.fetch(source);
       if (version !== this.version) return;
+      if (this.state === "ready" && JSON.stringify(data) === JSON.stringify(this.data)) return;
       const show = () => {
         this.data = data;
         this.state = "ready";
@@ -1171,7 +1207,7 @@ export class AppWidget extends LightElement {
   @state() private docTitle = "";
 
   protected updated() {
-    if (this.entered || this.state === "loading") return;
+    if (this.entered) return;
     const tile = this.querySelector<HTMLElementTagNameMap["ui-tile"]>("ui-tile");
     if (!tile) return;
     this.entered = true;

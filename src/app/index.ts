@@ -12,12 +12,13 @@ import "../components/dashboard/dashboard-provider.ts";
 import { browserPlace, type Place } from "../lib/dashboard/address.ts";
 import type { Dashboard, DataPort, Site } from "../lib/dashboard/context.ts";
 import { createProject, type SeedUser } from "../lib/dashboard/project.ts";
+import { withOptimism } from "../lib/dashboard/read-cache.ts";
 import { loadGuide, loadSite, loadTours, resetSite, site } from "./site.ts";
 
 export type { SeedUser };
 export { browserPlace, memoryPlace, type MemoryPlace, type Place } from "../lib/dashboard/address.ts";
 
-const data: DataPort = {
+const data: DataPort = withOptimism({
   ...api,
   me: async (collection) => {
     const me = await api.me(collection);
@@ -25,7 +26,7 @@ const data: DataPort = {
     await loadSite();
     return me;
   },
-};
+});
 
 const siteOf = (): Site => ({
   get branding() {

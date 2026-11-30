@@ -25,7 +25,8 @@ import { byColumn, columnOf, moved, NONE, valueOf } from "../../lib/base/kanban.
 import { afterNextPaint } from "../../lib/base/work-queue.ts";
 import type { KanbanColumn } from "../primitives/data/kanban.ts";
 import type { TableColumn } from "../primitives/data/table.ts";
-import { dashboardContext, type Access, type Dashboard, type DataPort } from "../../lib/dashboard/context.ts";
+import { dashboardContext, type Access, type Dashboard } from "../../lib/dashboard/context.ts";
+import { readCacheOf } from "../../lib/dashboard/read-cache.ts";
 import {
   type Project,
   collectionSettings,
@@ -193,13 +194,6 @@ function readQuery(search: string, key: string, spec: CollectionViewSpec | null)
   };
 }
 
-const listCaches = new WeakMap<DataPort, Map<string, PaginatedDocs>>();
-const cacheOf = (data: DataPort) => {
-  let cache = listCaches.get(data);
-  if (!cache) listCaches.set(data, (cache = new Map()));
-  return cache;
-};
-
 @customElement("dashboard-list-view")
 export class DashboardListView extends LightElement {
   @property() slug = "";
@@ -251,11 +245,18 @@ export class DashboardListView extends LightElement {
     this.addEventListener("click", this._onClick);
     window.addEventListener("popstate", this._onPop);
     this._watch();
+    this.#unread = readCacheOf(this.dashboard.data).subscribe((slug) => {
+      if (slug === null || slug === this.slug) void this._load();
+    });
   }
+
+  #unread?: () => void;
 
   disconnectedCallback() {
     this.removeEventListener("click", this._onClick);
     window.removeEventListener("popstate", this._onPop);
+    this.#unread?.();
+    this.#unread = undefined;
     this.#unwatch!();
     this.#watched = undefined;
     URL.revokeObjectURL(this.#download);
@@ -559,13 +560,13 @@ export class DashboardListView extends LightElement {
     this.loading = true;
     try {
       const options = await this._options();
-      const cacheKey = `${this.slug} ${JSON.stringify(options)}`;
-      const cache = cacheOf(this.dashboard.data);
-      const cached = cache.get(cacheKey);
+      const cacheKey = `${this.dashboard.project.base} ${String(this.user?.id ?? "")} list ${this.slug} ${JSON.stringify(options)}`;
+      const cache = readCacheOf(this.dashboard.data);
+      const cached = cache.get(cacheKey) as PaginatedDocs | undefined;
       if (cached && id === this.#request) this.result = cached;
       const result = await this.dashboard.data.find(this.slug, options);
       if (id !== this.#request) return;
-      cache.set(cacheKey, result);
+      cache.set(cacheKey, result, { kind: "find", slug: this.slug });
       if (JSON.stringify(result) !== JSON.stringify(this.result)) this.result = result;
       this.dispatchEvent(new CustomEvent("dashboard-list-count", { detail: { count: result.totalDocs } }));
     } catch (e) {
