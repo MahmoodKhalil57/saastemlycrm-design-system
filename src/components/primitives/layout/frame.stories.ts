@@ -673,6 +673,8 @@ export const LiveBackground = meta.story({
     const live = canvasElement.querySelector("[data-frame-live]")!;
     await expect(live).toHaveAttribute("aria-hidden", "true");
     await expect(live).toHaveTextContent("Drifting clouds");
+    await expect(canvasElement.querySelector("[data-frame-source]")).toBeNull();
+    await expect(canvasElement.querySelector("[data-frame-shell]")).not.toHaveAttribute("data-sourced");
     const brand = canvas.getByText("Workspace").closest("a")!;
     await expect(brand.querySelector("svg")).toBeNull();
     await expect(brand).not.toHaveAttribute("href");
@@ -698,7 +700,7 @@ export const RefractedGlass = meta.story({
     docs: {
       description: {
         story:
-          "Where the browser refracts glass, the lens runs only in four bands along the card's edges, and the glint is a fixed image inside the lip.",
+          "Where the browser refracts glass, the frame blurs a copy of its own background instead of what lies behind it, the lens runs in four bands along the card's edges from a displacement map drawn once, and the glint is a fixed image inside the lip.",
       },
     },
     canvas: "column",
@@ -707,7 +709,14 @@ export const RefractedGlass = meta.story({
     const root = document.documentElement;
     const before = root.dataset.glass;
     root.dataset.glass = "refract";
+    const defs = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    defs.setAttribute("width", "0");
+    defs.setAttribute("height", "0");
+    defs.innerHTML =
+      '<filter id="frame-slab-lens" x="0" y="0" width="1" height="1"><feFlood flood-color="#808000" result="map" /><feDisplacementMap in="SourceGraphic" in2="map" scale="40" xChannelSelector="R" yChannelSelector="G" /></filter>';
+    document.body.append(defs);
     return () => {
+      defs.remove();
       if (before === undefined) delete root.dataset.glass;
       else root.dataset.glass = before;
     };
@@ -737,8 +746,21 @@ export const RefractedGlass = meta.story({
     await expect(area).toBeCloseTo(2 * edge * card.height + 2 * edge * (card.width - 2 * edge), 0);
     for (const band of bands) {
       const slab = band.firstElementChild as HTMLElement;
-      await expect(getComputedStyle(slab).backdropFilter).toContain("frame-slab-lens");
+      await waitFor(() => expect(slab.style.backdropFilter).toMatch(/^url\("#baked-frame-slab-lens-\d+"\)$/));
+      const baked = document.getElementById(slab.style.backdropFilter.slice(6, -2))!;
+      await expect(baked.querySelector("feImage")!.getAttribute("href")).toMatch(/^blob:/);
+      await expect(baked.querySelector("feDisplacementMap")).toHaveAttribute("in2", "baked-map");
     }
+    for (const kind of ["backdrop", "shell"]) {
+      const layer = canvasElement.querySelector<HTMLElement>(`[data-frame-${kind}]`)!;
+      const source = canvasElement.querySelector<HTMLElement>(`[data-frame-source="${kind}"]`)!;
+      await expect(layer).toHaveAttribute("data-sourced");
+      await expect(getComputedStyle(layer).backdropFilter).toBe("none");
+      await expect(source.nextElementSibling).toBe(layer);
+      await expect(getComputedStyle(source.firstElementChild!).filter).toContain("blur");
+    }
+    const matte = canvasElement.querySelector('[data-frame-source="shell"]')!.firstElementChild!;
+    await expect(getComputedStyle(matte).filter).toContain("frame-glass-refraction");
     const style = getComputedStyle(glint);
     await expect(style.filter).toBe("none");
     await expect(style.backgroundImage).toContain("feSpecularLighting");

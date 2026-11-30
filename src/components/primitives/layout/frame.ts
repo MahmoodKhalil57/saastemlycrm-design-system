@@ -8,6 +8,7 @@ import { styleMap } from "lit/directives/style-map.js";
 import { LightElement, type Renderable } from "../../base/light-element.ts";
 import { rcva } from "../../../lib/base/variants.ts";
 import { backdrop } from "../../../styles/algebra.ts";
+import { bakeDisplacement } from "../../../lib/base/glass-bake.ts";
 import { button } from "../actions/button.ts";
 import { iconButton } from "../actions/icon-button.ts";
 import { iconSvg, type IconName } from "../media/icon.ts";
@@ -23,6 +24,12 @@ export const appShellLayer = rcva("pointer-events-none absolute", {
       shell: "-z-10 inset-0 frame-matte",
     },
   },
+});
+
+export const appShellSource = rcva("pointer-events-none absolute -z-10 inset-0");
+
+export const appShellSourceFill = rcva(backdrop, {
+  variants: { kind: { backdrop: "frame-liquid-source", shell: "frame-matte-source" } },
 });
 
 export const appShell = rcva(
@@ -335,7 +342,14 @@ export class UiFrame extends LightElement {
   @property({ type: Boolean, reflect: true }) embedded = false;
   @state() private _width = 0;
 
+  #source(kind: "backdrop" | "shell") {
+    return html`<div class=${appShellSource()} aria-hidden="true" data-frame-source=${kind}>
+      <div class=${appShellSourceFill({ kind })}></div>
+    </div>`;
+  }
+
   render() {
+    const live = !(this.background === nothing || !this.background);
     return html`<div
       data-frame
       class=${appShell({ settling: this.settling, compact: this.compact, embedded: this.embedded })}
@@ -352,14 +366,28 @@ export class UiFrame extends LightElement {
       })}
     >
       ${
-        this.background === nothing || !this.background
+        !live
           ? nothing
           : html`<div class=${appShellLayer({ kind: "live" })} aria-hidden="true" data-frame-layer data-frame-live>
               ${this.background}
             </div>`
       }
-      <div class=${appShellLayer({ kind: "backdrop" })} aria-hidden="true" data-frame-layer data-frame-backdrop></div>
-      <div class=${appShellLayer({ kind: "shell" })} aria-hidden="true" data-frame-layer data-frame-shell></div>
+      ${live ? nothing : this.#source("backdrop")}
+      <div
+        class=${appShellLayer({ kind: "backdrop" })}
+        aria-hidden="true"
+        data-frame-layer
+        data-frame-backdrop
+        ?data-sourced=${!live}
+      ></div>
+      ${live ? nothing : this.#source("shell")}
+      <div
+        class=${appShellLayer({ kind: "shell" })}
+        aria-hidden="true"
+        data-frame-layer
+        data-frame-shell
+        ?data-sourced=${!live}
+      ></div>
       ${this.content}
     </div>`;
   }
@@ -389,12 +417,13 @@ export class UiFrame extends LightElement {
   #cut() {
     const frame = this.querySelector<HTMLElement>("[data-frame]");
     if (!frame) return;
-    const shell = frame.querySelector<HTMLElement>("[data-frame-shell]")!;
-    const backdrop = frame.querySelector<HTMLElement>("[data-frame-backdrop]")!;
+    const shells = frame.querySelectorAll<HTMLElement>('[data-frame-shell], [data-frame-source="shell"]');
+    const backdrops = frame.querySelectorAll<HTMLElement>('[data-frame-backdrop], [data-frame-source="backdrop"]');
+    const clip = (els: NodeListOf<HTMLElement>, path: string) => els.forEach((el) => (el.style.clipPath = path));
     const window = this.#window;
     if (!window?.isConnected) {
-      shell.style.clipPath = "";
-      backdrop.style.clipPath = "";
+      clip(shells, "");
+      clip(backdrops, "");
       return;
     }
     const f = frame.getBoundingClientRect();
@@ -414,8 +443,8 @@ export class UiFrame extends LightElement {
       `M${n(x + tl!)} ${y}H${n(x + w - tr!)}A${tr} ${tr} 0 0 1 ${n(x + w)} ${n(y + tr!)}` +
       `V${n(y + h - br!)}A${br} ${br} 0 0 1 ${n(x + w - br!)} ${n(y + h)}` +
       `H${n(x + bl!)}A${bl} ${bl} 0 0 1 ${x} ${n(y + h - bl!)}V${n(y + tl!)}A${tl} ${tl} 0 0 1 ${n(x + tl!)} ${y}Z`;
-    shell.style.clipPath = `path("${hole}")`;
-    backdrop.style.clipPath = `path(evenodd, "M0 0H${n(f.width)}V${n(f.height)}H0Z${hole}")`;
+    clip(shells, `path("${hole}")`);
+    clip(backdrops, `path(evenodd, "M0 0H${n(f.width)}V${n(f.height)}H0Z${hole}")`);
   }
 }
 
@@ -895,6 +924,28 @@ export class UiFrameMain extends LightElement {
     const main = this.querySelector("main");
     const frame = this.closest("ui-frame") as UiFrame | null;
     if (main && frame) frame.watchWindow(main);
+    this.querySelectorAll(".frame-lens-slab").forEach((slab) => this.#lensSizes.observe(slab));
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.#lensSizes.disconnect();
+  }
+
+  #lensSizes = new ResizeObserver(() => void this.#bakeLens());
+
+  async #bakeLens() {
+    const scale = devicePixelRatio;
+    for (const slab of this.querySelectorAll<HTMLElement>(".frame-lens-slab")) {
+      if (!slab.checkVisibility()) continue;
+      const { width, height } = slab.getBoundingClientRect();
+      const key = `${width}x${height}@${scale}`;
+      if (slab.dataset.baked === key) continue;
+      slab.style.removeProperty("backdrop-filter");
+      slab.dataset.baked = key;
+      const id = await bakeDisplacement("frame-slab-lens", { width, height, scale });
+      if (id && slab.dataset.baked === key) slab.style.backdropFilter = `url(#${id})`;
+    }
   }
 
   render() {
