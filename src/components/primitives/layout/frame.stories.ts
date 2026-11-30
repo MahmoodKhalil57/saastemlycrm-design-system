@@ -12,6 +12,7 @@ import "../navigation/menu.ts";
 import "../actions/icon-button.ts";
 import "../actions/button.ts";
 import "../typography/text.ts";
+import "../containers/tile.ts";
 import { iconSvg, type IconName } from "../media/icon.ts";
 import { ICON_NAMES } from "../../../lib/base/icon-names.ts";
 import type { MenuItem } from "../navigation/menu.ts";
@@ -837,6 +838,65 @@ export const PageTransitions = meta.story({
       window.matchMedia = media;
     }
     await expect(() => document.createElement("ui-frame-main").pageTransition("forward")).not.toThrow();
+  },
+});
+
+export const PageExit = meta.story({
+  name: "Page exit",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Before a page changes, its tiles in view shrink and fade one after another, and tiles out of view stay put. A page without tiles fades.",
+      },
+    },
+    canvas: "column",
+  },
+  render: () => html`
+    <ui-box width="full" height="96">
+      <ui-frame embedded>
+        <ui-frame-header brand="Workspace"></ui-frame-header>
+        <ui-frame-main start-label="Navigation" end-label="Activity">
+          <ui-box width="80"><ui-tile heading="Orders to pack" size="s">Twelve orders</ui-tile></ui-box>
+          <ui-box width="80"><ui-tile heading="Late shipments" size="s">Three shipments</ui-tile></ui-box>
+          <ui-box height="screen"></ui-box>
+          <ui-box width="80"><ui-tile heading="Open returns" size="s">Four returns</ui-tile></ui-box>
+        </ui-frame-main>
+      </ui-frame>
+    </ui-box>
+  `,
+  play: async ({ canvas, canvasElement }) => {
+    const main = canvasElement.querySelector<UiFrameMain>("ui-frame-main")!;
+    const tile = (name: string) => canvas.getByText(name).closest<HTMLElement>("[data-tile-root]")!;
+    await waitFor(() => expect(main.querySelector("main > div")!.contains(tile("Orders to pack"))).toBe(true));
+    await waitFor(() => expect(tile("Late shipments").getBoundingClientRect().height).toBeGreaterThan(0));
+    const leaving = main.pageExit();
+    const [orders, late, returns] = [tile("Orders to pack"), tile("Late shipments"), tile("Open returns")];
+    const effect = (el: Element) => el.getAnimations()[0]!.effect as KeyframeEffect;
+    await expect(effect(orders).getKeyframes().at(-1)).toMatchObject({ opacity: "0", scale: "0.92" });
+    await expect(effect(orders).getTiming().delay).toBe(0);
+    await expect(effect(late).getTiming().delay).toBe(16);
+    await expect(returns.getAnimations()).toHaveLength(0);
+    await leaving;
+    await expect(getComputedStyle(orders).opacity).toBe("0");
+    for (const t of [orders, late]) t.getAnimations().forEach((a) => a.cancel());
+    for (const t of [orders, late, returns]) t.closest("ui-box")!.remove();
+    const page = main.querySelector<HTMLElement>("main > div")!;
+    const fading = main.pageExit();
+    const keyframes = (page.getAnimations()[0]!.effect as KeyframeEffect).getKeyframes();
+    await expect(keyframes.at(-1)!.opacity).toBe("0");
+    await expect(keyframes.at(-1)!.scale).toBeUndefined();
+    await fading;
+    main.pageTransition("top-level");
+    await expect(page.getAnimations()).toHaveLength(1);
+    page.append(document.createElement("app-widget"));
+    main.pageTransition("top-level");
+    await expect(page.getAnimations()).toHaveLength(0);
+    main.pageTransition("forward");
+    const slide = (page.getAnimations()[0]!.effect as KeyframeEffect).getKeyframes()[0]!;
+    await expect(String(slide.translate)).toMatch(/^30px/);
+    await expect(slide.opacity).toBeUndefined();
+    await expect(document.createElement("ui-frame-main").pageExit()).resolves.toBeUndefined();
   },
 });
 

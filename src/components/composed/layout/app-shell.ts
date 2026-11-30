@@ -222,6 +222,10 @@ export class UiAppShell extends LightElement {
     this._set(next.navOpen, next.asideOpen, expanded);
   }
 
+  pageExit(): Promise<void> {
+    return this.querySelector("ui-frame-main")?.pageExit() ?? Promise.resolve();
+  }
+
   pageTransition(kind: PageTransition) {
     this.querySelector("ui-frame-main")?.pageTransition(kind);
   }

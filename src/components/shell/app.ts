@@ -1,6 +1,5 @@
 import { consume } from "@lit/context";
 import { text } from "../../lib/payload/util.ts";
-import { yieldToMain } from "../../lib/base/work-queue.ts";
 import { LightElement } from "../base/light-element.ts";
 import { html, nothing } from "lit";
 import { customElement, query, state } from "lit/decorators.js";
@@ -96,9 +95,10 @@ export class DashboardApp extends LightElement {
     const kind = pageTransitionOf(from, next);
     if (kind) {
       const turn = ++this.#turn;
+      await this._shell?.pageExit();
+      if (turn !== this.#turn) return;
       this._leaving = true;
       await this.updateComplete;
-      await yieldToMain();
       if (turn !== this.#turn) return;
     }
     this._leaving = false;

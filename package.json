@@ -1,6 +1,6 @@
 {
   "name": "saastemlycrm-design-system",
-  "version": "1.17.3",
+  "version": "1.17.4",
   "private": true,
   "description": "SaastemlyCRM's design system (Lit + daisyUI, Material Design 3 roles), the dashboard app and the contracts a Payload project implements.",
   "files": [

@@ -18,6 +18,7 @@ import {
   tool,
   withShell,
 } from "../../../.storybook/fixtures/shell.ts";
+import { animationsDone } from "../../../.storybook/motion.ts";
 
 const meta = preview.type<{ args: { at: string } }>().meta({
   title: "Shell/App/Navigation",
@@ -102,6 +103,7 @@ export const AgentTools = meta.story({
     await expect(await tool("describe_schema")).toMatchObject({ globals: [{ slug: "settings" }] });
     await expect(await tool("set_layout", { panel: "aside", open: true })).toMatchObject({ sidePanelOpen: true });
     await expect(await tool("set_layout", { panel: "nav", open: true })).toMatchObject({ navigationOpen: true });
+    await animationsDone();
     const looks = (await tool("get_appearance")) as Record<string, { choices: { id: string }[] }>;
     await expect(Object.keys(looks)).toEqual(["theme", "scheme", "background"]);
     await expect(await tool("set_appearance", { kind: "theme", id: looks.theme!.choices[0]!.id })).toBeTruthy();

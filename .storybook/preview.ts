@@ -6,6 +6,7 @@ import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
 import { configure, sb } from "storybook/test";
 import { place } from "./address.ts";
+import { animationsDone } from "./motion.ts";
 
 configure({ asyncUtilTimeout: 5000 });
 
@@ -32,6 +33,7 @@ export default definePreview({
     localStorage.clear();
     sessionStorage.clear();
   },
+  afterEach: animationsDone,
   decorators: [withCanvas, withPage],
   argTypes: { _slotParts: { table: { disable: true } } },
   parameters: {

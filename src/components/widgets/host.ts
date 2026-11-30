@@ -50,6 +50,7 @@ import {
 import.meta.glob(["./blocks/*.ts", "!./blocks/*.test.ts", "!./blocks/*.stories.ts"], { eager: true });
 
 import { loadSource } from "../../lib/widgets/load.ts";
+import { expandIn, tileRoot } from "../../lib/base/tile-motion.ts";
 
 const asBlocks = (b: ViewBlock | ViewBlock[] | null | undefined): ViewBlock[] =>
   b ? (Array.isArray(b) ? b : [b]) : [];
@@ -1126,6 +1127,7 @@ export class AppWidget extends LightElement {
   @property({ type: Boolean }) mini = false;
   @property({ attribute: false }) open?: string;
   @state() private state: "loading" | "ready" | "denied" | "error" = "loading";
+  @state() private entered = false;
   @state() private data: unknown = null;
   @state() private message = "";
   #loaded = -1;
@@ -1167,6 +1169,14 @@ export class AppWidget extends LightElement {
 
   @state() private count?: number;
   @state() private docTitle = "";
+
+  protected updated() {
+    if (this.entered || this.state === "loading") return;
+    const tile = this.querySelector<HTMLElementTagNameMap["ui-tile"]>("ui-tile");
+    if (!tile) return;
+    this.entered = true;
+    void tile.updateComplete.then(() => expandIn(tileRoot(tile)));
+  }
 
   #steady = new Map<string, { json: string; value: unknown }>();
   #same<T>(slot: string, value: T): T {
@@ -1232,6 +1242,8 @@ export class AppWidget extends LightElement {
         : null;
     const bare = !!((w.collection ?? w.document ?? w.global)?.hide as string[] | undefined)?.includes("header");
     return html`<ui-tile
+      class="data-entering:opacity-0"
+      ?data-entering=${!this.entered}
       .size=${w.size}
       ?bare=${bare}
       scrolls
@@ -1263,7 +1275,12 @@ export class AppWidget extends LightElement {
           ? spec.render(this.data, this.host.scope)
           : null
         : (spec as ViewHeader);
-    return html`<ui-tile .size=${w.size} bare kind="text"
+    return html`<ui-tile
+      class="data-entering:opacity-0"
+      ?data-entering=${!this.entered}
+      .size=${w.size}
+      bare
+      kind="text"
       >${
         !h
           ? html`<ui-page-header loading></ui-page-header>`
@@ -1329,6 +1346,8 @@ export class AppWidget extends LightElement {
         >`
       : nothing;
     return html`<ui-tile
+      class="data-entering:opacity-0"
+      ?data-entering=${!this.entered}
       .size=${w.size}
       .heading=${title ?? ""}
       .subhead=${subhead}

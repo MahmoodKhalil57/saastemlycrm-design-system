@@ -357,6 +357,9 @@ export const PageTransition = meta.story({
     await expect(page.getAnimations().length).toBeGreaterThan(0);
     const detached = document.createElement("ui-app-shell");
     await expect(() => detached.pageTransition("backward")).not.toThrow();
+    await expect(detached.pageExit()).resolves.toBeUndefined();
+    await shell.pageExit();
+    await expect(getComputedStyle(page).opacity).toBe("0");
   },
 });
 

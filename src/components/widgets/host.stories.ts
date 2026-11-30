@@ -70,6 +70,28 @@ export const Playground = meta.story({
 const page = (p: WidgetPage, board = "story") =>
   html`<app-widgets .page=${p} .user=${user} board=${board}></app-widgets>`;
 
+export const ExpandIn = meta.story({
+  name: "Tiles expand in when drawn",
+  parameters: {
+    docs: { description: { story: "Each tile stays hidden until its data is drawn, then grows and fades in." } },
+  },
+  render: () => page(notes),
+  play: async ({ canvasElement }) => {
+    const tiles = () => [...canvasElement.querySelectorAll<HTMLElement>("app-widget > ui-tile")];
+    await waitFor(() => expect(tiles()).toHaveLength(3));
+    await waitFor(() => expect(tiles().every((t) => !t.hasAttribute("data-entering"))).toBe(true));
+    const played = tiles().flatMap((t) => t.querySelector(":scope > [data-tile-root]")!.getAnimations());
+    await expect(played.length).toBeGreaterThan(0);
+    await expect((played[0]!.effect as KeyframeEffect).getKeyframes()[0]).toMatchObject({
+      opacity: "0",
+      scale: "0.92",
+    });
+    await Promise.all(played.map((a) => a.finished));
+    for (const t of tiles())
+      await expect(getComputedStyle(t.querySelector(":scope > [data-tile-root]")!).opacity).toBe("1");
+  },
+});
+
 export const Arrange = meta.story({
   name: "Arrange with the keyboard",
   render: () => page(notes),

@@ -9,6 +9,7 @@ import { LightElement, type Renderable } from "../../base/light-element.ts";
 import { rcva } from "../../../lib/base/variants.ts";
 import { backdrop } from "../../../styles/algebra.ts";
 import { bakeDisplacement } from "../../../lib/base/glass-bake.ts";
+import { shrinkOut, tileRoot } from "../../../lib/base/tile-motion.ts";
 import { button } from "../actions/button.ts";
 import { iconButton } from "../actions/icon-button.ts";
 import { iconSvg, type IconName } from "../media/icon.ts";
@@ -662,9 +663,28 @@ export class UiFrameMain extends LightElement {
   @property({ type: Boolean, attribute: "push-end" }) pushEnd = false;
   #pageAnimation?: Animation;
 
+  async pageExit(): Promise<void> {
+    const page = this.querySelector<HTMLElement>("main > div");
+    const main = this.querySelector("main");
+    if (!page || !main) return;
+    const view = main.getBoundingClientRect();
+    const tiles = [...page.querySelectorAll<HTMLElement>("ui-tile")]
+      .filter((tile) => !tile.parentElement?.closest("ui-tile"))
+      .map(tileRoot)
+      .filter((root) => {
+        const box = root.getBoundingClientRect();
+        return box.bottom > view.top && box.top < view.bottom && box.width > 0 && box.height > 0;
+      });
+    this.#pageAnimation?.cancel();
+    const animations = tiles.length ? shrinkOut(tiles) : shrinkOut([page], { fadeOnly: true });
+    if (!tiles.length) this.#pageAnimation = animations[0];
+    await Promise.all(animations.map((a) => a.finished.catch(() => undefined)));
+  }
+
   pageTransition(kind: PageTransition) {
     const page = this.querySelector("main > div");
     if (!(page instanceof HTMLElement)) return;
+    const tiled = !!page.querySelector("app-widget");
     const token = (name: string) => {
       let v = motionTokens.get(name);
       if (v === undefined)
@@ -675,27 +695,36 @@ export class UiFrameMain extends LightElement {
     const rtl = (this.closest("[dir]")?.getAttribute("dir") ?? document.dir) === "rtl" ? -1 : 1;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const from = (x: number) => `${x * rtl}px 0`;
-    const [keyframes, options]: [Keyframe[], KeyframeAnimationOptions] = reduce
-      ? [[{ opacity: 0 }, { opacity: 1 }], { duration: ms("--duration-short4"), easing: token("--ease-standard") }]
-      : kind === "top-level"
-        ? [
-            [{ opacity: 0 }, { opacity: 1 }],
-            { duration: ms("--duration-medium1"), easing: token("--ease-emphasized-decelerate") },
-          ]
-        : kind === "forward" || kind === "backward"
-          ? [
-              [
-                { opacity: 0, translate: from(kind === "forward" ? SLIDE : -SLIDE) },
-                { opacity: 1, offset: 0.35 },
-                { opacity: 1, translate: "0 0" },
-              ],
-              { duration: ms("--duration-medium2"), easing: token("--ease-emphasized-decelerate") },
-            ]
-          : [
-              [{ translate: from(kind === "lateral-forward" ? SLIDE * 4 : -SLIDE * 4) }, { translate: "0 0" }],
-              { duration: ms("--duration-medium2"), easing: token("--ease-emphasized-decelerate") },
-            ];
     this.#pageAnimation?.cancel();
+    if (tiled && (reduce || kind === "top-level")) return;
+    const [keyframes, options]: [Keyframe[], KeyframeAnimationOptions] = tiled
+      ? [
+          [
+            { translate: from(kind === "forward" || kind === "lateral-forward" ? SLIDE : -SLIDE) },
+            { translate: "0 0" },
+          ],
+          { duration: ms("--duration-medium2"), easing: token("--ease-emphasized-decelerate") },
+        ]
+      : reduce
+        ? [[{ opacity: 0 }, { opacity: 1 }], { duration: ms("--duration-short4"), easing: token("--ease-standard") }]
+        : kind === "top-level"
+          ? [
+              [{ opacity: 0 }, { opacity: 1 }],
+              { duration: ms("--duration-medium1"), easing: token("--ease-emphasized-decelerate") },
+            ]
+          : kind === "forward" || kind === "backward"
+            ? [
+                [
+                  { opacity: 0, translate: from(kind === "forward" ? SLIDE : -SLIDE) },
+                  { opacity: 1, offset: 0.35 },
+                  { opacity: 1, translate: "0 0" },
+                ],
+                { duration: ms("--duration-medium2"), easing: token("--ease-emphasized-decelerate") },
+              ]
+            : [
+                [{ translate: from(kind === "lateral-forward" ? SLIDE * 4 : -SLIDE * 4) }, { translate: "0 0" }],
+                { duration: ms("--duration-medium2"), easing: token("--ease-emphasized-decelerate") },
+              ];
     this.#pageAnimation = page.animate(keyframes, options);
     void motion.input([this.#pageAnimation]);
   }
