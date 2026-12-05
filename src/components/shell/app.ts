@@ -4,7 +4,7 @@ import { LightElement } from "../base/light-element.ts";
 import { html, nothing } from "lit";
 import { customElement, query, state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
-import type { Doc } from "../../lib/contracts/config.ts";
+import type { Doc, Tour } from "../../lib/contracts/config.ts";
 import type { MenuItem } from "../primitives/navigation/menu.ts";
 import type { IconName } from "../primitives/media/icon.ts";
 import type { PageTransition } from "../composed/layout/app-shell.ts";
@@ -23,7 +23,7 @@ import { dashboardContext, type Access, type Dashboard } from "../../lib/dashboa
 import { componentOf, dataFields, fieldsOf, type Route, type SeedUser } from "../../lib/dashboard/project.ts";
 import { dashboardTools, type AgentHost, type Appearance } from "../../lib/shell/agent-tools.ts";
 import { asideRail, expandAsideSection, type AsideSection, type Attention } from "./aside.ts";
-import { Watch } from "../../lib/shell/stores.ts";
+import { startTour, Watch } from "../../lib/shell/stores.ts";
 import { followLanguage, keepLanguage, m, savedLanguage } from "../../lib/i18n/index.ts";
 
 export type { Access };
@@ -60,6 +60,7 @@ export class DashboardApp extends LightElement {
   #prefs = new Watch(this, () => this.dashboard.stores.preferences, ["navOpen", "asideOpen", "navExpanded"]);
   #openedGroups = new Set<string>();
   #unread = new Watch(this, () => this.dashboard.stores.notifications);
+  @state() private _tours: Tour[] = [];
   @state() private attention: Attention = {};
 
   connectedCallback() {
@@ -149,6 +150,7 @@ export class DashboardApp extends LightElement {
       this.#keepLanguage = keepLanguage((l) => data.update(slug, user.id, { language: l }));
     }
     this.access = await data.access();
+    this._tours = this.user && this._visitor(this.user) ? await d.site.tours() : [];
     await this._guard();
     d.ai.webmcp.provideTools(dashboardTools(d, this.#agentHost));
     d.ai.webmcp.provideAgentContext(() =>
@@ -395,6 +397,46 @@ export class DashboardApp extends LightElement {
     this.querySelector<HTMLElementTagNameMap["ui-menu"]>('ui-menu[slot="nav"]')!.openGroup(section.path);
   }
 
+  private _visitor(user: Doc) {
+    return !!this.dashboard.project.settings.visitors?.includes(text(user.role));
+  }
+
+  private _visitorMenu(user: Doc, profile: MenuItem[]): MenuItem[] {
+    const { project } = this.dashboard;
+    const people = project.roleLogins.filter((u) => u.email !== user.email);
+    return [
+      ...profile,
+      ...(this._tours.length
+        ? [
+            {
+              label: m.aside_tours(),
+              open: true,
+              children: this._tours.map((t) => ({ label: t.title, value: { tour: t.id } })),
+            },
+          ]
+        : []),
+      ...(people.length
+        ? [
+            {
+              label: m.app_switch_user_heading(),
+              open: true,
+              children: people.map((u) => ({
+                label: `${u.name ?? u.email} · ${project.roleLabel(u.role)}`,
+                value: { person: u.id },
+              })),
+            },
+          ]
+        : []),
+    ];
+  }
+
+  private _onProfile(value: unknown) {
+    if (value === "logout") return void this._logout();
+    const v = value as { tour?: string; person?: string } | undefined;
+    if (v?.tour) startTour(this.dashboard, v.tour);
+    if (v?.person) void this._switchToId(v.person);
+  }
+
   private _view(user: Doc & { collection: string }, access: Access) {
     const r = this.route;
     const { project } = this.dashboard;
@@ -402,7 +444,8 @@ export class DashboardApp extends LightElement {
       case "dashboard": {
         const comp = componentOf(project.dashboardView()?.Component);
         return (
-          (comp && viewElement(comp.tag, { ...comp.props, access, user })) ??
+          (comp &&
+            viewElement(comp.tag, { ...comp.props, access, user, ...(this._visitor(user) ? { stack: true } : {}) })) ??
           html`<dashboard-home .access=${access}></dashboard-home>`
         );
       }
@@ -465,6 +508,7 @@ export class DashboardApp extends LightElement {
       { label: m.app_log_out(), value: "logout" },
     ];
     const { navOpen, asideOpen, navExpanded } = this.#prefs.value;
+    const visitor = this._visitor(user);
     const nav = this._nav();
     const backgrounds = branding.backgrounds.map(({ path: file, label }) => ({
       id: file.split("/").pop()!,
@@ -475,15 +519,16 @@ export class DashboardApp extends LightElement {
     const [poweredBefore, poweredAfter] = around((name) => m.app_powered_by({ name }));
     return html`
       <ui-app-shell
+        ?bare=${visitor}
         .brand=${branding.name}
         .brandIcon=${branding.icon as IconName}
         brand-href=${project.dashboardPath()}
         .navExpanded=${navExpanded}
-        ?aside-open=${asideOpen}
+        ?aside-open=${asideOpen && !visitor}
         aside-label=${m.app_side_panel()}
         @dashboard-attention=${(e: CustomEvent<Attention>) => (this.attention = e.detail)}
         @ui-change=${(e: CustomEvent<{ nav: boolean; aside: boolean; expanded?: boolean }>) => {
-          if (e.target !== e.currentTarget) return;
+          if (e.target !== e.currentTarget || visitor) return;
           const { nav: navOpen, aside: asideOpen, expanded } = e.detail;
           d.stores.preferences.set({
             navOpen,
@@ -492,13 +537,17 @@ export class DashboardApp extends LightElement {
           });
         }}
       >
-        <dashboard-command
-          slot="search"
-          .access=${access}
-          .path=${path}
-          .pageTitle=${title}
-          .onLogout=${() => void this._logout()}
-        ></dashboard-command>
+        ${
+          visitor
+            ? nothing
+            : html`<dashboard-command
+                slot="search"
+                .access=${access}
+                .path=${path}
+                .pageTitle=${title}
+                .onLogout=${() => void this._logout()}
+              ></dashboard-command>`
+        }
         <ui-appearance
           slot="actions"
           kind="background"
@@ -533,22 +582,26 @@ export class DashboardApp extends LightElement {
           <ui-menu
             width="full"
             surface="false"
-            .items=${profile}
-            @ui-select=${(e: CustomEvent<{ item: MenuItem }>) => e.detail.item.value === "logout" && this._logout()}
+            .items=${visitor ? this._visitorMenu(user, profile) : profile}
+            @ui-select=${(e: CustomEvent<{ item: MenuItem }>) => this._onProfile(e.detail.item.value)}
           ></ui-menu>
         </ui-dropdown>
-        <ui-menu slot="nav" layout="nav" width="full" surface="false" .items=${nav.menu}></ui-menu>
-        <ui-menu
-          slot="rail"
-          layout="rail"
-          surface="false"
-          .items=${nav.rail}
-          @ui-select=${(e: CustomEvent<{ item: MenuItem }>) => {
-            const v = e.detail.item.value as { section: string; path: number[] } | undefined;
-            if (v) void this._openSection(v);
-          }}
-        ></ui-menu>
-        ${this._userSwitcher(user, navOpen)}
+        ${
+          visitor
+            ? nothing
+            : html`<ui-menu slot="nav" layout="nav" width="full" surface="false" .items=${nav.menu}></ui-menu>
+                <ui-menu
+                  slot="rail"
+                  layout="rail"
+                  surface="false"
+                  .items=${nav.rail}
+                  @ui-select=${(e: CustomEvent<{ item: MenuItem }>) => {
+                    const v = e.detail.item.value as { section: string; path: number[] } | undefined;
+                    if (v) void this._openSection(v);
+                  }}
+                ></ui-menu>
+                ${this._userSwitcher(user, navOpen)}`
+        }
         ${
           branding.poweredBy
             ? html`<ui-text slot="footer" variant="body-sm" color="muted"
@@ -557,30 +610,37 @@ export class DashboardApp extends LightElement {
               >`
             : nothing
         }
-        <ui-menu
-          slot="aside-rail"
-          layout="rail"
-          surface="false"
-          .items=${asideRail(this.#unread.value.unread)}
-          @ui-select=${(e: CustomEvent<{ item: MenuItem }>) => {
-            expandAsideSection(d, e.detail.item.value as AsideSection);
-            void this._shell.toggleAside(true);
-          }}
-        ></ui-menu>
-        <dashboard-aside
-          slot="aside"
-          .access=${access}
-          .user=${user}
-          .path=${path}
-          .pageTitle=${title}
-        ></dashboard-aside>
-        <ui-container width="full" padding-x="slack" padding-y="half"
+        ${
+          visitor
+            ? nothing
+            : html`<ui-menu
+                  slot="aside-rail"
+                  layout="rail"
+                  surface="false"
+                  .items=${asideRail(this.#unread.value.unread)}
+                  @ui-select=${(e: CustomEvent<{ item: MenuItem }>) => {
+                    expandAsideSection(d, e.detail.item.value as AsideSection);
+                    void this._shell.toggleAside(true);
+                  }}
+                ></ui-menu>
+                <dashboard-aside
+                  slot="aside"
+                  .access=${access}
+                  .user=${user}
+                  .path=${path}
+                  .pageTitle=${title}
+                ></dashboard-aside>`
+        }
+        <ui-container
+          width=${visitor ? "xl" : "full"}
+          padding-x=${visitor ? "4" : "slack"}
+          padding-y=${visitor ? "4" : "half"}
           >${keyed(user.id, this._leaving ? nothing : this._view(user, access))}</ui-container
         >
       </ui-app-shell>
       ${toaster}
       <ui-contrast-audit></ui-contrast-audit>
-      <dashboard-agent></dashboard-agent>
+      ${visitor ? nothing : html`<dashboard-agent></dashboard-agent>`}
       <dashboard-tour
         .userId=${user.id}
         .path=${path}

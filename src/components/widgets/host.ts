@@ -1,5 +1,6 @@
 import { consume } from "@lit/context";
 import { html, nothing } from "lit";
+import { repeat } from "lit/directives/repeat.js";
 import { drawInTurn } from "../../lib/widgets/paint-queue.ts";
 import { yieldToMain } from "../../lib/base/work-queue.ts";
 import { customElement, property, state } from "lit/decorators.js";
@@ -190,6 +191,8 @@ export class AppWidgets extends LightElement {
   @property({ attribute: false }) user?: Doc;
   @property() board = "";
   @property({ type: Boolean }) fit = false;
+  /** Shows the widgets as one column, each as tall as its content, with nothing to arrange. */
+  @property({ type: Boolean }) stack = false;
   @property({ attribute: false }) access?: Access;
   @state() private live: {
     order?: string[];
@@ -647,6 +650,7 @@ export class AppWidgets extends LightElement {
       this.#pins.set(key, ref);
       add(copy, key);
     }
+    if (this.stack) return out;
     const tiles = this.#arranged(out);
     return this.dropping
       ? [
@@ -799,7 +803,8 @@ export class AppWidgets extends LightElement {
   @state() private _gaps = false;
 
   protected updated() {
-    const board = this.querySelector<UiBoard>(":scope > ui-board")!;
+    const board = this.querySelector<UiBoard>(":scope > ui-board");
+    if (!board) return;
     void board.updateComplete.then(() => {
       if (!board.lanes) return;
       const boxes = this.#boxes(board.placed());
@@ -893,6 +898,15 @@ export class AppWidgets extends LightElement {
   }
 
   render() {
+    if (this.stack)
+      return html`<ui-flex direction="col" gap="4"
+          >${repeat(
+            this.#tiles(),
+            (it) => it.key,
+            (it) => it.content,
+          )}</ui-flex
+        >
+        ${this.#dialog()}`;
     return html`<ui-board .items=${this.#tiles()} ?fit=${this.fit}></ui-board> ${this.#dialog()}`;
   }
 }

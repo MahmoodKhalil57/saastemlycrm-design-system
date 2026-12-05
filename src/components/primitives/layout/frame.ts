@@ -34,7 +34,7 @@ export const appShellSourceFill = rcva(backdrop, {
 });
 
 export const appShell = rcva(
-  "group/shell @container/frame relative isolate grid [--main-radius:var(--radius-lg)] grid grid-rows-[repeat(var(--frame-quarter-rows,12),calc(var(--tile-h)/4))_minmax(0,1fr)] grid-cols-[repeat(4,calc(var(--tile-w)/4))_var(--frame-slack,0px)_repeat(var(--frame-inner-quarters,16),calc(var(--tile-w)/4))_var(--frame-slack,0px)_repeat(4,var(--frame-end-quarter,calc(var(--tile-w)/4)))] overflow-hidden [--clips:frame] " +
+  "group/shell @container/frame relative isolate grid [--main-radius:var(--radius-lg)] grid grid-rows-[repeat(var(--frame-quarter-rows,12),calc(var(--tile-h)/4))_minmax(0,1fr)] grid-cols-[repeat(4,var(--frame-start-quarter,calc(var(--tile-w)/4)))_var(--frame-slack,0px)_repeat(var(--frame-inner-quarters,16),calc(var(--tile-w)/4))_var(--frame-slack,0px)_repeat(4,var(--frame-end-quarter,calc(var(--tile-w)/4)))] overflow-hidden [--clips:frame] " +
     backdrop +
     " text-on-surface",
   {
@@ -62,6 +62,7 @@ export const appShellSearch = rcva(
   "[grid-row:1] [grid-column:6/span_4] @min-[40rem]/frame:[grid-column:18/-18] @container w-full flex flex-row flex-wrap max-w-full min-w-0 justify-center",
 );
 export const appShellSearchBox = rcva("w-full max-w-[calc(8*var(--tile-w))] grid justify-items-center");
+export const appShellSearchBrand = rcva("w-full flex flex-row flex-wrap max-w-full min-w-0 items-center");
 export const appShellActions = rcva(
   "[grid-row:1] [grid-column:6/var(--frame-actions-end,-1)] justify-self-end grid grid-flow-col auto-cols-(--tile-w) justify-items-center items-center @max-[27rem]/frame:[&>[data-fold]]:hidden @min-[27rem]/frame:[&>[data-fold-only]]:hidden",
 );
@@ -336,6 +337,8 @@ export class UiFrame extends LightElement {
   @property({ type: Boolean }) settling = false;
   @property({ type: Number }) cols = 6;
   @property({ type: Boolean }) compact = false;
+  /** Leaves out both side columns, so the main area spans the frame. */
+  @property({ type: Boolean }) bare = false;
   /**
    * Sizes the frame to its parent (which must have a height) instead of the viewport, for a frame that isn't the
    * page shell, e.g. a preview; the slack beside the columns then comes from the frame's own width.
@@ -353,6 +356,7 @@ export class UiFrame extends LightElement {
     const live = !(this.background === nothing || !this.background);
     return html`<div
       data-frame
+      ?data-bare=${this.bare}
       class=${appShell({ settling: this.settling, compact: this.compact, embedded: this.embedded })}
       style=${styleMap({
         "--app-scrim": this.scrim || undefined,
@@ -361,9 +365,10 @@ export class UiFrame extends LightElement {
         "--frame-slack": `max(0px, calc((${this.embedded ? `${this._width}px` : "100vw"} - ${this.cols} * var(--tile-w)) / 2))`,
         "--frame-pad-x":
           "calc(var(--frame-slack) + clamp(0px, (var(--tile-w) / 2 - 0.01px - var(--frame-slack)) * 10000, var(--tile-w) / 2))",
-        "--frame-inner-quarters": String(4 * Math.max(1, this.cols - (this.compact ? 1 : 2))),
-        "--frame-end-quarter": this.compact ? "0px" : undefined,
-        "--frame-actions-end": this.compact ? "-6" : undefined,
+        "--frame-inner-quarters": String(4 * Math.max(1, this.cols - (this.bare ? 0 : this.compact ? 1 : 2))),
+        "--frame-start-quarter": this.bare ? "0px" : undefined,
+        "--frame-end-quarter": this.bare || this.compact ? "0px" : undefined,
+        "--frame-actions-end": this.bare || this.compact ? "-6" : undefined,
       })}
     >
       ${
@@ -454,6 +459,8 @@ export class UiFrameHeader extends LightElement {
   @property() brand: Renderable = "";
   @property({ attribute: "brand-href" }) brandHref?: string;
   @property({ attribute: "brand-icon" }) brandIcon?: IconName;
+  /** Starts the brand at the content's edge, for a frame without a start column. */
+  @property({ type: Boolean }) bare = false;
   @property({ type: Boolean, attribute: "lift-start" }) liftStart = false;
   @property({ type: Boolean, attribute: "lift-end" }) liftEnd = false;
 
@@ -468,10 +475,10 @@ export class UiFrameHeader extends LightElement {
       : nothing;
     return html`<header class=${appShellHeader()} data-frame-region>
       <div class=${appShellHeaderStart({ class: appShellLift({ side: "start", lifted: this.liftStart }) })}>
-        ${brand} ${this.slotted("start")}
+        ${this.bare ? nothing : brand} ${this.slotted("start")}
       </div>
       <div class=${appShellSearch({ class: appShellLift({ side: "start", lifted: this.liftStart }) })}>
-        <div class=${appShellSearchBox()}>${this.slotted("search")}</div>
+        ${this.bare ? html`<div class=${appShellSearchBrand()}>${brand}</div>` : html`<div class=${appShellSearchBox()}>${this.slotted("search")}</div>`}
       </div>
       <div class=${appShellActions({ class: appShellLift({ side: "end", lifted: this.liftEnd }) })}>
         ${this.slotted("actions")}
@@ -659,6 +666,7 @@ const SLIDE = 30;
 @customElement("ui-frame-main")
 export class UiFrameMain extends LightElement {
   @property({ type: Boolean }) compact = false;
+  @property({ type: Boolean }) bare = false;
   @property({ type: Boolean, attribute: "push-start" }) pushStart = false;
   @property({ type: Boolean, attribute: "push-end" }) pushEnd = false;
   #pageAnimation?: Animation;
@@ -993,9 +1001,13 @@ export class UiFrameMain extends LightElement {
         </div>
       </div>
       ${this.hasSlotted("footer") ? html`<footer class=${appShellPageFooter()} data-frame-region>${this.slotted("footer")}</footer>` : nothing}
-      <section class=${appShellHandles()} aria-label=${m.frame_panes()}>
-        ${this.#handle("start")} ${this.compact ? nothing : this.#handle("end")}
-      </section>
+      ${
+        this.bare
+          ? nothing
+          : html`<section class=${appShellHandles()} aria-label=${m.frame_panes()}>
+              ${this.#handle("start")} ${this.compact ? nothing : this.#handle("end")}
+            </section>`
+      }
     </div>`;
   }
 }

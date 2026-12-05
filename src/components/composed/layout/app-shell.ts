@@ -1,5 +1,5 @@
 import { whenIdle } from "../../../lib/base/work-queue.ts";
-import { html, type LitElement } from "lit";
+import { html, nothing, type LitElement } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { cssLuminance, lumaOf, sampleBehind, type Luma, type Rect } from "../../../lib/base/legibility.ts";
 import { LightElement, type Renderable } from "../../base/light-element.ts";
@@ -32,6 +32,8 @@ export class UiAppShell extends LightElement {
   @property() brand: Renderable = "";
   @property({ attribute: "brand-href" }) brandHref?: string;
   @property({ attribute: "brand-icon" }) brandIcon?: IconName;
+  /** A page with a header and no side columns, for people who only use one screen. */
+  @property({ type: Boolean, reflect: true }) bare = false;
   @property({ type: Boolean, reflect: true, attribute: "nav-open" }) navOpen = false;
   @property({ type: Boolean, reflect: true, attribute: "aside-open" }) asideOpen = false;
   @property({ attribute: "nav-label" }) navLabel = m.app_shell_navigation();
@@ -45,7 +47,7 @@ export class UiAppShell extends LightElement {
   @state() private _compact = false;
 
   protected willUpdate(changed: Map<string, unknown>) {
-    if (!this.hasUpdated || changed.has("navExpanded")) this._refit();
+    if (!this.hasUpdated || changed.has("navExpanded") || changed.has("bare")) this._refit();
   }
 
   private get _root() {
@@ -231,10 +233,12 @@ export class UiAppShell extends LightElement {
   }
 
   toggleNav(open = !this.navOpen) {
+    if (this.bare) return Promise.resolve();
     return this._toggle("start", open);
   }
 
   toggleAside(open = !this.asideOpen) {
+    if (this.bare) return Promise.resolve();
     return this._toggle("end", open);
   }
 
@@ -261,6 +265,15 @@ export class UiAppShell extends LightElement {
 
   private _refit = () => {
     const sizes = this._sizes();
+    if (this.bare) {
+      this._cols = sizes.cols;
+      this._compact = false;
+      this._navSheet = false;
+      this._asideSheet = false;
+      this.navOpen = false;
+      this.asideOpen = false;
+      return;
+    }
     const next = refit(this._state, sizes, wantsNav(this.navExpanded, sizes));
     this._cols = sizes.cols;
     this._compact = next.compact;
@@ -326,12 +339,14 @@ export class UiAppShell extends LightElement {
     return html`<ui-frame
       ?settling=${this._settling}
       ?compact=${compact}
+      ?bare=${this.bare}
       .cols=${this._cols}
       .scrim=${this._scrim}
       .windowScrim=${this._windowScrim}
       .background=${liveBackground(this._live)}
     >
       <ui-frame-header
+        ?bare=${this.bare}
         .brand=${this.brand}
         .brandHref=${this.brandHref}
         .brandIcon=${this.brandIcon}
@@ -339,23 +354,28 @@ export class UiAppShell extends LightElement {
         ?lift-end=${!compact && asideSheet}
         >${this.slotted("start")}${this.slotted("search")}${this.slotted("actions")}</ui-frame-header
       >
-      <ui-frame-column
-        side="start"
-        .label=${this.navLabel}
-        .open=${this.navOpen}
-        .sheet=${this._navSheet}
-        list-slot="nav"
-        rail-slot="rail"
-        footer-slot="nav-footer"
-        .extraRailNodes=${compact ? asideRail : undefined}
-        rail-view=${this._railView}
-        extra-label=${this.asideLabel}
-        @ui-rail-switch=${(e: CustomEvent<{ view: "own" | "extra" }>) => (this._railView = e.detail.view)}
-        @ui-column-toggle=${(e: CustomEvent<{ open: boolean }>) => void this.toggleNav(e.detail.open)}
-        >${this.slotted("nav")}${this.slotted("rail")}${this.slotted("nav-footer")}</ui-frame-column
-      >
+      ${
+        this.bare
+          ? nothing
+          : html`<ui-frame-column
+              side="start"
+              .label=${this.navLabel}
+              .open=${this.navOpen}
+              .sheet=${this._navSheet}
+              list-slot="nav"
+              rail-slot="rail"
+              footer-slot="nav-footer"
+              .extraRailNodes=${compact ? asideRail : undefined}
+              rail-view=${this._railView}
+              extra-label=${this.asideLabel}
+              @ui-rail-switch=${(e: CustomEvent<{ view: "own" | "extra" }>) => (this._railView = e.detail.view)}
+              @ui-column-toggle=${(e: CustomEvent<{ open: boolean }>) => void this.toggleNav(e.detail.open)}
+              >${this.slotted("nav")}${this.slotted("rail")}${this.slotted("nav-footer")}</ui-frame-column
+            >`
+      }
       <ui-frame-main
         ?compact=${compact}
+        ?bare=${this.bare}
         start-label=${this.navLabel}
         end-label=${this.asideLabel}
         @ui-frame-drag=${(e: CustomEvent<{ side: "start" | "end"; open: boolean }>) =>
@@ -364,19 +384,23 @@ export class UiAppShell extends LightElement {
         ?push-end=${!compact && this.asideOpen && !this._asideSheet}
         >${this.slotted()}${this.slotted("footer")}</ui-frame-main
       >
-      <ui-frame-column
-        side="end"
-        .label=${this.asideLabel}
-        .open=${this.asideOpen}
-        .sheet=${this._asideSheet}
-        list-slot="aside"
-        rail-slot="aside-rail"
-        footer-slot="aside-footer"
-        ?merged=${compact}
-        .railNodes=${compact ? [] : asideRail}
-        @ui-column-toggle=${(e: CustomEvent<{ open: boolean }>) => void this.toggleAside(e.detail.open)}
-        >${this.slotted("aside")}${this.slotted("aside-footer")}</ui-frame-column
-      >
+      ${
+        this.bare
+          ? nothing
+          : html`<ui-frame-column
+              side="end"
+              .label=${this.asideLabel}
+              .open=${this.asideOpen}
+              .sheet=${this._asideSheet}
+              list-slot="aside"
+              rail-slot="aside-rail"
+              footer-slot="aside-footer"
+              ?merged=${compact}
+              .railNodes=${compact ? [] : asideRail}
+              @ui-column-toggle=${(e: CustomEvent<{ open: boolean }>) => void this.toggleAside(e.detail.open)}
+              >${this.slotted("aside")}${this.slotted("aside-footer")}</ui-frame-column
+            >`
+      }
     </ui-frame>`;
   }
 }

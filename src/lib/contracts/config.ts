@@ -204,6 +204,8 @@ export interface DashboardSettings {
   search?: { synonyms?: string[][] };
   statusWords?: Partial<Record<"neutral" | "error" | "warning" | "info" | "success", string[]>>;
   today?: string;
+  /** Roles that only visit: one column of cards, with no navigation, search, side panel or tile arranging. */
+  visitors?: string[];
 }
 
 export interface TourTarget {
