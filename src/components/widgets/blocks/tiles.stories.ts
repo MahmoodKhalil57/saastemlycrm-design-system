@@ -57,3 +57,37 @@ export const Plain = meta.story({
     await expect(canvas.getByText("Send and chase").closest("ui-text")!.color).toBe("muted");
   },
 });
+
+const photo = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60"><rect width="80" height="60" fill="#7a9e7e"/><circle cx="40" cy="30" r="14" fill="#f4e3c1"/></svg>',
+)}`;
+
+export const WithPicture = meta.story({
+  name: "With a picture",
+  render: (args) =>
+    html`${renderBlocks(
+      [
+        {
+          type: "tiles",
+          look: "card",
+          fit: "md",
+          items: [
+            {
+              image: { src: photo, alt: "A plate on a green table" },
+              overline: "Friday, 19:40",
+              heading: "Dinner at Sal",
+              text: "Table 7, seat 2",
+            },
+          ],
+        },
+      ],
+      blockContext(args),
+    )}`,
+  play: async ({ canvas }) => {
+    const img = canvas.getByRole("img", { name: "A plate on a green table" });
+    await expect(img.getAttribute("src")).toBe(photo);
+    await expect(
+      img.compareDocumentPosition(canvas.getByText("Dinner at Sal")) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  },
+});

@@ -9,12 +9,25 @@ import {
   type Action,
   type Cell,
   type NumberFormat,
+  type Picture,
   type Tag,
   type ViewBlock,
 } from "../../lib/widgets/schema.ts";
 import { locale, m } from "../../lib/i18n/index.ts";
+import { fixed } from "../../styles/algebra.ts";
 
 const icon = (name?: IconName) => name;
+
+export const pictureSrc = (src: string) => (/^([a-z]+:|\/)/i.test(src) ? src : `${import.meta.env.BASE_URL}${src}`);
+
+export const picture = (p: Picture, look: "cover" | "thumb") =>
+  html`<img
+    class=${look === "cover" ? "w-full aspect-[4/3] object-cover rounded-field" : `${fixed["14"]} object-cover rounded-field`}
+    src=${pictureSrc(p.src)}
+    alt=${p.alt}
+    loading="lazy"
+    decoding="async"
+  />`;
 
 export const tag = (t: Tag) => html`<ui-tag .tone=${t.tone ?? "neutral"} .icon=${icon(t.icon)}>${t.label}</ui-tag>`;
 
@@ -369,11 +382,13 @@ defineBlock("list", (b, ctx) =>
               @click=${i.select ? () => ctx.setParam(i.select!.param, i.select!.value) : undefined}
             >
               ${
-                i.dot
-                  ? html`<ui-badge slot="leading" dot .tone=${i.dot} .label=${i.dot}></ui-badge>`
-                  : i.icon
-                    ? html`<ui-icon slot="leading" .name=${icon(i.icon)}></ui-icon>`
-                    : nothing
+                i.image
+                  ? html`<span slot="leading">${picture(i.image, "thumb")}</span>`
+                  : i.dot
+                    ? html`<ui-badge slot="leading" dot .tone=${i.dot} .label=${i.dot}></ui-badge>`
+                    : i.icon
+                      ? html`<ui-icon slot="leading" .name=${icon(i.icon)}></ui-icon>`
+                      : nothing
               }
               ${i.tags?.length ? i.tags.map(tag) : nothing}
               ${

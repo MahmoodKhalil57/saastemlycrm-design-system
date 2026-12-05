@@ -159,8 +159,15 @@ export interface Column {
 
 export type Row = Record<string, Cell> & { href?: string };
 
+/** A picture; a relative src is read from the project's public folder. */
+export interface Picture {
+  src: string;
+  alt: string;
+}
+
 export interface ListItem {
   headline: string;
+  image?: Picture;
   supporting?: string;
   overline?: string;
   lead?: string;
@@ -500,6 +507,7 @@ export interface ViewBlocks {
       tags?: Tag[];
       actions?: Action[];
       filled?: boolean;
+      image?: Picture;
     }[];
     look?: "plain" | "card";
     figure?: boolean;

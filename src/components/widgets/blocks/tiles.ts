@@ -1,6 +1,6 @@
 import { html, nothing } from "lit";
 import "../../index.ts";
-import { action, tag } from "../blocks.ts";
+import { action, picture, tag } from "../blocks.ts";
 import { defineBlock } from "../registry.ts";
 
 defineBlock("tiles", (b, ctx) => {
@@ -8,6 +8,7 @@ defineBlock("tiles", (b, ctx) => {
   return html`<ui-grid .fit=${b.fit ?? "sm"} gap="4"
     >${b.items.map((t) => {
       const body = html`<ui-flex direction="col" gap="1" align="start">
+        ${t.image ? picture(t.image, "cover") : nothing}
         ${t.overline ? html`<ui-text variant="label-md" color="muted" uppercase>${t.overline}</ui-text>` : nothing}
         ${t.tags?.length ? html`<ui-flex gap="1" wrap>${t.tags.map(tag)}</ui-flex>` : nothing}
         ${

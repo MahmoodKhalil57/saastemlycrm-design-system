@@ -652,6 +652,35 @@ export const List = meta.story({
   },
 });
 
+export const ListWithPictures = meta.story({
+  name: "List with pictures",
+  render: (args) =>
+    draw(
+      [
+        {
+          type: "list",
+          items: [
+            {
+              headline: "Sea bass",
+              supporting: "Lemon oil instead of almond butter",
+              image: { src: "photos/sea-bass.webp", alt: "Grilled fish on a plate" },
+            },
+            { headline: "Sorbet", image: { src: "https://example.com/sorbet.webp", alt: "A scoop of sorbet" } },
+          ],
+        },
+      ],
+      args,
+    ),
+  play: async ({ canvas }) => {
+    const fish = canvas.getByRole("img", { name: "Grilled fish on a plate" });
+    await expect(fish.getAttribute("src")).toBe(`${import.meta.env.BASE_URL}photos/sea-bass.webp`);
+    await expect(fish.closest("[slot=leading]")).toBeTruthy();
+    await expect(canvas.getByRole("img", { name: "A scoop of sorbet" }).getAttribute("src")).toBe(
+      "https://example.com/sorbet.webp",
+    );
+  },
+});
+
 export const ListSelectWithActions = meta.story({
   name: "Selectable item with actions",
   parameters: { a11y: { test: "todo" } },
