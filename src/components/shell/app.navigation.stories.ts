@@ -2,7 +2,7 @@ import preview from "#.storybook/preview";
 import { html } from "lit";
 import { expect, waitFor } from "storybook/test";
 import type { MockConfig } from "../../lib/contracts/config.ts";
-import { widgets } from "../../lib/widgets/widget.ts";
+import { widgets, type WidgetScope } from "../../lib/widgets/widget.ts";
 import "./app.ts";
 import {
   access,
@@ -186,5 +186,57 @@ export const Groups = meta.story({
     await expect(nav.textContent).not.toContain("Customers");
     await expect(canvasElement.querySelector('[slot="nav-footer"]')).toBeNull();
     await expect(canvasElement.querySelector('ui-text[slot="footer"]')).toBeNull();
+  },
+});
+
+const forRole = (role: string) => (s: WidgetScope) => s.user.role === role;
+const rolePages = {
+  ...config,
+  admin: {
+    ...config.admin,
+    components: {
+      views: {
+        ...config.admin!.components!.views,
+        floor: {
+          Component: widgets({
+            widgets: [
+              {
+                title: "Tables",
+                size: "full",
+                visible: forRole("manager"),
+                render: () => [{ type: "text", text: "Tonight" }],
+              },
+            ],
+          }),
+          path: "/floor",
+          nav: { group: "Extras", label: "Floor" },
+        },
+        pass: {
+          Component: widgets({
+            widgets: [
+              {
+                title: "Tickets",
+                size: "full",
+                visible: forRole("kitchen"),
+                render: () => [{ type: "text", text: "Tonight" }],
+              },
+            ],
+          }),
+          path: "/pass",
+          nav: { group: "Extras", label: "Pass" },
+        },
+      },
+    },
+  },
+} as unknown as MockConfig;
+export const RolePages = meta.story({
+  name: "Pages show only to the roles that can see them",
+  parameters: { shell: { config: rolePages } },
+  play: async ({ canvasElement }) => {
+    await ready(canvasElement);
+    await appShell(canvasElement).toggleNav(true);
+    const nav = canvasElement.querySelector<HTMLElement>('ui-menu[slot="nav"]')!;
+    await waitFor(() => expect(nav.textContent).toContain("Floor"));
+    await expect(nav.textContent).not.toContain("Pass");
   },
 });

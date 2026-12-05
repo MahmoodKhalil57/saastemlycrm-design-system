@@ -18,7 +18,8 @@ import "./agent.ts";
 import "./aside.ts";
 import "./command.ts";
 import { viewElement } from "../../lib/dashboard/view-element.ts";
-import { viewWidgets } from "../../lib/widgets/places.ts";
+import { seenWidgets, viewWidgets } from "../../lib/widgets/places.ts";
+import type { WidgetScope } from "../../lib/widgets/widget.ts";
 import { dashboardContext, type Access, type Dashboard } from "../../lib/dashboard/context.ts";
 import { componentOf, dataFields, fieldsOf, type Route, type SeedUser } from "../../lib/dashboard/project.ts";
 import { dashboardTools, type AgentHost, type Appearance } from "../../lib/shell/agent-tools.ts";
@@ -315,10 +316,12 @@ export class DashboardApp extends LightElement {
     const here = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
     const groups = new Map<string, MenuItem[]>();
     const access = this.access!;
+    const scope = { user: (this.user ?? { id: "" }) as WidgetScope["user"], params: {}, today: project.today };
     for (const v of project.rootViews()) {
       const nav = project.navOf(v);
       if (!nav || v.path.includes(":")) continue;
-      const shown = viewWidgets(v);
+      if (viewWidgets(v).length && !seenWidgets(v, scope).length) continue;
+      const shown = seenWidgets(v, scope);
       const slugs = shown.flatMap((w) => (w.collection ? [w.collection.collection] : []));
       const globals = shown.flatMap((w) => (w.global ? [w.global.global] : []));
       const readable =

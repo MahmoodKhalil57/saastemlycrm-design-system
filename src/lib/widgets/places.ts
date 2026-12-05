@@ -1,5 +1,5 @@
 import { parse, stringify } from "qs-esm";
-import type { Widget, WidgetPage } from "./widget.ts";
+import type { Widget, WidgetPage, WidgetScope } from "./widget.ts";
 import { linkTarget } from "./links.ts";
 
 export interface ViewLike {
@@ -25,6 +25,22 @@ export function viewWidgets(view: ViewLike): Widget[] {
   const flat = (list: Widget[]): Widget[] =>
     list.flatMap((w) => (w.grid ? flat(w.grid) : w.split ? flat([...w.split.main, ...w.split.side]) : [w]));
   return flat(c?.clientProps?.page?.widgets ?? []);
+}
+
+/** The widgets of a view this scope can see; a hidden grid or split hides what it holds. */
+export function seenWidgets(view: ViewLike, scope: WidgetScope): Widget[] {
+  const c = view.Component as { clientProps?: { page?: WidgetPage } } | undefined;
+  const seen = (list: Widget[]): Widget[] =>
+    list.flatMap((w) =>
+      w.visible && !w.visible(scope)
+        ? []
+        : w.grid
+          ? seen(w.grid)
+          : w.split
+            ? seen([...w.split.main, ...w.split.side])
+            : [w],
+    );
+  return seen(c?.clientProps?.page?.widgets ?? []);
 }
 
 export const pathParams = (pattern: string) => [...pattern.matchAll(/:(\w+)/g)].map((m) => m[1]!);
